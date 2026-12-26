@@ -1,0 +1,87 @@
+✖ real library plus Strategy Lab wrapper renders populated synced library and preserves records (13.867244ms)
+✖ re-enter Tests after changing the active workspace and receiving synchronized attempts (2.794298ms)
+✖ filtering after strategy wrapper loads keeps settings, controls, and correct attempt counts (2.965426ms)
+✖ direct card call without index is backward-compatible, including missing legacy attempts (2.731885ms)
+✔ empty workspace remains a proper library view and not an exception (2.898031ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233.065559
+
+✖ failing tests:
+
+test at android/app/src/main/assets/tests/library-render.test.cjs:24:1
+✖ real library plus Strategy Lab wrapper renders populated synced library and preserves records (13.867244ms)
+  03-exam-and-reports.js:30
+   const id=esc(t.id),n=(t.qs||[]).length,attempts=index.attempts.get(t.id)||[],last=attempts[attempts.length-1],settings=ml30State.settings.get(t.id)||{},marks=t.marks??standardMarks(t.paper),deduction=Math.abs(t.penalty-1/3)<1e-9?standardDeduction(t.paper):Number(((t.penalty??standardPenalty(t.paper))*marks).toFixed(2));
+                                                         ^
+  
+  TypeError: Cannot read properties of undefined (reading 'attempts')
+      at ml30Card (03-exam-and-reports.js:30:56)
+      at ml30Card (18-strategy-lab.js:47:52)
+      at 03-exam-and-reports.js:49:1065
+      at Array.map (<anonymous>)
+      at 03-exam-and-reports.js:49:1058
+      at Array.map (<anonymous>)
+      at ml30Groups (03-exam-and-reports.js:49:602)
+      at ml30Library (03-exam-and-reports.js:57:1271)
+      at drawExam (03-exam-and-reports.js:59:1151)
+      at render (03-exam-and-reports.js:6:36)
+
+test at android/app/src/main/assets/tests/library-render.test.cjs:34:1
+✖ re-enter Tests after changing the active workspace and receiving synchronized attempts (2.794298ms)
+  03-exam-and-reports.js:30
+   const id=esc(t.id),n=(t.qs||[]).length,attempts=index.attempts.get(t.id)||[],last=attempts[attempts.length-1],settings=ml30State.settings.get(t.id)||{},marks=t.marks??standardMarks(t.paper),deduction=Math.abs(t.penalty-1/3)<1e-9?standardDeduction(t.paper):Number(((t.penalty??standardPenalty(t.paper))*marks).toFixed(2));
+                                                         ^
+  
+  TypeError: Cannot read properties of undefined (reading 'attempts')
+      at ml30Card (03-exam-and-reports.js:30:56)
+      at ml30Card (18-strategy-lab.js:47:52)
+      at 03-exam-and-reports.js:49:1065
+      at Array.map (<anonymous>)
+      at 03-exam-and-reports.js:49:1058
+      at Array.map (<anonymous>)
+      at ml30Groups (03-exam-and-reports.js:49:602)
+      at ml30Library (03-exam-and-reports.js:57:1271)
+      at drawExam (03-exam-and-reports.js:59:1151)
+      at render (03-exam-and-reports.js:6:36)
+
+test at android/app/src/main/assets/tests/library-render.test.cjs:41:1
+✖ filtering after strategy wrapper loads keeps settings, controls, and correct attempt counts (2.965426ms)
+  03-exam-and-reports.js:30
+   const id=esc(t.id),n=(t.qs||[]).length,attempts=index.attempts.get(t.id)||[],last=attempts[attempts.length-1],settings=ml30State.settings.get(t.id)||{},marks=t.marks??standardMarks(t.paper),deduction=Math.abs(t.penalty-1/3)<1e-9?standardDeduction(t.paper):Number(((t.penalty??standardPenalty(t.paper))*marks).toFixed(2));
+                                                         ^
+  
+  TypeError: Cannot read properties of undefined (reading 'attempts')
+      at ml30Card (03-exam-and-reports.js:30:56)
+      at ml30Card (18-strategy-lab.js:47:52)
+      at 03-exam-and-reports.js:49:1065
+      at Array.map (<anonymous>)
+      at 03-exam-and-reports.js:49:1058
+      at Array.map (<anonymous>)
+      at ml30Groups (03-exam-and-reports.js:49:602)
+      at ml30Library (03-exam-and-reports.js:57:1271)
+      at drawExam (03-exam-and-reports.js:59:1151)
+      at render (03-exam-and-reports.js:6:36)
+
+test at android/app/src/main/assets/tests/library-render.test.cjs:48:1
+✖ direct card call without index is backward-compatible, including missing legacy attempts (2.731885ms)
+  03-exam-and-reports.js:30
+   const id=esc(t.id),n=(t.qs||[]).length,attempts=index.attempts.get(t.id)||[],last=attempts[attempts.length-1],settings=ml30State.settings.get(t.id)||{},marks=t.marks??standardMarks(t.paper),deduction=Math.abs(t.penalty-1/3)<1e-9?standardDeduction(t.paper):Number(((t.penalty??standardPenalty(t.paper))*marks).toFixed(2));
+                                                         ^
+  
+  TypeError: Cannot read properties of undefined (reading 'attempts')
+      at ml30Card (03-exam-and-reports.js:30:56)
+      at ml30Card (18-strategy-lab.js:47:52)
+      at evalmachine.<anonymous>:1:1
+      at Script.runInContext (node:vm:150:12)
+      at Object.runInContext (node:vm:302:6)
+      at run (/workspace/scratch/2e650c7746de/android/app/src/main/assets/tests/library-render.test.cjs:18:18)
+      at TestContext.<anonymous> (/workspace/scratch/2e650c7746de/android/app/src/main/assets/tests/library-render.test.cjs:50:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
