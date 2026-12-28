@@ -1,7 +1,7 @@
 // Uses the actual sync controller in an isolated VM with in-memory mocked Supabase/IndexedDB.
 // No signed-in session, production endpoints, credentials, or writes to user records.
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-function fixture({dirty=true,revision=3,remoteRevision=3,networkError=false,remoteFiles=[],remoteTests=[],remotePayload=null,storageError=true,guest=null}={}){
+function fixture({dirty=true,revision=3,remoteRevision=3,networkError=false,remoteFiles=[],remoteTests=[],remotePayload=null,storageError=true,guest=null,batch3=false}={}){
  const nodes=new Map(),scheduled=[],writes=[],updates=[];
  const el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',classList:{toggle(){}},hidden:false});return nodes.get(id)};
  let fail=networkError,remoteRev=remoteRevision,serverPayload=remotePayload,uploads=0;
@@ -9,7 +9,7 @@ function fixture({dirty=true,revision=3,remoteRevision=3,networkError=false,remo
  const c=vm.createContext({console,Date,Blob,structuredClone,db,crypto:{randomUUID:()=>"qa-pdf"},alert(){},confirm:()=>true,window:{addEventListener(){}},document:{getElementById:el,querySelector:el,querySelectorAll:()=>[],documentElement:{classList:{remove(){}}}},setInterval(){},setTimeout(fn,ms){scheduled.push({fn,ms});return scheduled.length},clearTimeout(){},active:null,save:async()=>{},render(){},initExam(){},data:{mocks:[{id:'local'}],mistakes:[],files:[],tests:[],attempts:[]}});
  let src=fs.readFileSync(path.join(__dirname,'../app/src/main/assets/js/11-supabase-data-sync.js'),'utf8'),i=src.lastIndexOf('})();');
  src=src.slice(0,i)+`window.audit={sync,setup:(api,d,r)=>{user={id:'qa-account'};client=api;ready=true;dirty=d;rev=r;busy=false;switching=false;conflict=false;epoch=0;},state:()=>({dirty,rev,busy,conflict}),edit:()=>save()};`+src.slice(i);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/src/main/assets/js/44-exam-goal-model.js'),'utf8'),c);vm.runInContext(src,c);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/src/main/assets/js/44-exam-goal-model.js'),'utf8'),c);vm.runInContext(src,c);if(batch3){for(const f of ['20-pnp-calendar.js','21-revision-engine.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/src/main/assets/js',f),'utf8'),c);}
  const api={storage:{from(){return {async upload(){uploads++;return {error:storageError?{message:'Storage denied'}:null}}}}},auth:{getSession:async()=>({data:{session:{user:{id:'qa-account'}}}})},from(){let payload,conditions={};return {select(){return this},update(p){payload=p;return this},eq(k,v){conditions[k]=v;return this},async maybeSingle(){
    if(fail)return {error:{message:'Simulated network failure'}};
    if(payload){updates.push({conditions,payload});if(conditions.revision!==remoteRev)return {data:null,error:null};remoteRev=payload.revision;serverPayload=structuredClone(payload.payload);return {data:{revision:remoteRev},error:null};}
@@ -108,4 +108,22 @@ test('structured 25, 50 and 100-question tests round trip between two independen
  assert.deepEqual(JSON.parse(refreshedWeb.run('JSON.stringify(data.tests)')),next.tests);
  assert.equal(refreshedWeb.run('data.tests.length'),2);
  assert.equal(refreshedWeb.run('data.attempts[0].score'),42);
+});
+
+test('Batch 3 migrates an older cloud snapshot once, round trips new progress and preserves test library',async()=>{
+ const old={mocks:[{id:'mock'}],mistakes:[{id:'wrong'}],files:[],tests:[{id:'test',qs:[{text:'Question'}]}],attempts:[{id:'attempt'}],examGoal:{id:'upsc',title:'UPSC Prelims 2027',date:'2027-05-23'},plan35:{start:'2026-12-21',rows:[{id:'P1',title:'Old schedule',day:'2026-12-21'}],done:{'P1-1':'2026-12-21'},retry:{},blocks:{}}};
+ const web=fixture({dirty:false,revision:3,remoteRevision:4,remotePayload:old,batch3:true});
+ await web.audit.sync(true);
+ assert.equal(web.run('data.plan35.rows.length'),108);assert.equal(web.audit.state().dirty,true);
+ assert.equal(web.run('data.plan35.done["P1-1"]'),undefined);
+ await web.audit.sync(true);assert.equal(web.audit.state().dirty,false);
+ const payload=web.updates.at(-1).payload.payload;
+ for(const k of ['mocks','mistakes','tests','attempts'])assert.equal(JSON.stringify(payload[k]),JSON.stringify(old[k]));
+ assert.equal(payload.batch3Schedule2027,true);
+ const phone=fixture({dirty:false,revision:4,remoteRevision:5,remotePayload:payload,batch3:true});
+ await phone.audit.sync(true);assert.equal(phone.audit.state().dirty,false);
+ phone.run('data.plan35.done["B3-001-1"]="2026-12-28"');
+ await phone.audit.edit();await phone.audit.sync(true);
+ assert.equal(phone.updates.at(-1).payload.payload.plan35.done['B3-001-1'],'2026-12-28');
+ assert.equal(phone.updates.at(-1).payload.payload.tests[0].id,'test');
 });

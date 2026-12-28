@@ -13,7 +13,8 @@ data class WorkspaceSnapshot(
     val week: List<StudyDay>, val tasks: List<List<Checkpoint>>,
     val workload: List<WorkloadDay>, val quote: String, val quoteSource: String,
     val backlog: List<Checkpoint> = emptyList(), val taskTotals: List<Int> = emptyList(),
-    val examTitle: String = "UPSC Prelims 2027", val examDate: String = "23 May 2027"
+    val examTitle: String = "UPSC Prelims 2027", val examDate: String = "23 May 2027",
+    val sourceNotes: List<List<String>> = emptyList()
 ) {
     companion object {
         // evaluateJavascript returns a JSON-encoded string, not a direct JSON object.
@@ -37,7 +38,7 @@ data class WorkspaceSnapshot(
                 },
                 tasks = List(3) { index ->
                     tasks.getJSONArray(index).objects(100) {
-                        Checkpoint(getString("key"), getString("title").take(1200),
+                        Checkpoint(getString("key"), getString("title"),
                             getString("subject").take(100),getInt("stage"),getBoolean("done"),optString("date"))
                     }
                 },
@@ -47,12 +48,16 @@ data class WorkspaceSnapshot(
                 quote = root.optString("quote").take(1500),
                 quoteSource = root.optString("quoteSource").take(300),
                 backlog = (root.optJSONArray("backlog") ?: JSONArray()).objects(100) {
-                    Checkpoint(getString("key"),getString("title").take(1200),
+                    Checkpoint(getString("key"),getString("title"),
                         getString("subject").take(100),getInt("stage"),getBoolean("done"),optString("date"))
                 },
                 examTitle = root.optString("examTitle","UPSC Prelims 2027").take(100),
                 examDate = root.optString("examDate","23 May 2027").take(100),
-                taskTotals = List(3) { i -> root.optJSONArray("taskTotals")?.optInt(i, tasks.getJSONArray(i).length()) ?: tasks.getJSONArray(i).length() }
+                taskTotals = List(3) { i -> root.optJSONArray("taskTotals")?.optInt(i, tasks.getJSONArray(i).length()) ?: tasks.getJSONArray(i).length() },
+                sourceNotes = List(3) { i ->
+                    val notes = root.optJSONArray("sourceNotes")?.optJSONArray(i) ?: JSONArray()
+                    (0 until notes.length()).map { notes.getString(it) }
+                }
             )
         }.getOrNull()
     }

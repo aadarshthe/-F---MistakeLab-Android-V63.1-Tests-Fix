@@ -50,7 +50,9 @@ fun PlannerScreen(
                 color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)) {
-                if (tasks.isEmpty()) item {
+                val notes = if (backlog) emptyList() else state.sourceNotes.getOrElse(selected) { emptyList() }
+                notes.forEach { note -> item { GlassCard(Modifier.fillMaxWidth()) { Text(note, style = MaterialTheme.typography.bodyMedium) } } }
+                if (tasks.isEmpty() && notes.isEmpty()) item {
                     GlassCard(Modifier.fillMaxWidth()) {
                         Text(if (backlog) "No overdue checkpoints." else "No checkpoints scheduled for this day.",
                             style = MaterialTheme.typography.bodyLarge)

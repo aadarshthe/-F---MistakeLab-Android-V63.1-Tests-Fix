@@ -35,6 +35,7 @@
       overdue:overdue.length,backlog,taskTotals:periods.map(ts=>ts.length),
       week:Array.from({length:7},(_,i)=>{const day=S.plus(weekStart,i);return {date:day,minutes:Math.floor(M.studyMinutes(data,day))};}),
       tasks,
+      sourceNotes:[-1,0,1].map(offset=>S.sourceNotes(S.plus(now,offset),data.plan35)),
       workload:Array.from({length:14},(_,i)=>{const day=S.plus(now,i),w=M.work(data,day,byDay.get(day)||[]);return {date:day,minutes:w.total,band:w.band};}),
       quote:quote?.textContent?.trim()||'',quoteSource:document.querySelector('.ml28-quote-source')?.textContent?.trim()||''
     };

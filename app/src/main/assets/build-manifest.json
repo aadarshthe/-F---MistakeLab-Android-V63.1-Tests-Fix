@@ -1,6 +1,6 @@
 {
   "version": "63.1-library-fix",
-  "index_size": 11993,
+  "index_size": 12063,
   "styles": [
     {
       "name": "analytics.css",
@@ -69,8 +69,8 @@
     },
     {
       "name": "spaced-revision.css",
-      "bytes": 5874,
-      "sha256": "455cf7316207fce16b2c7e59c4b64601d2fc23b44e6cc589a068cbfc8e322f38"
+      "bytes": 6108,
+      "sha256": "af23fd7568951c3afc712d99e7343bc4191bbb35366caf30c96abe4b27f88d84"
     },
     {
       "name": "study-tools.css",
@@ -111,8 +111,8 @@
     },
     {
       "name": "02-app-core.js",
-      "bytes": 12274,
-      "sha256": "73070dc8d62bad417b1c62125fb8a52cb638b168b510d70eca65700134dba1ee"
+      "bytes": 12458,
+      "sha256": "ff1970c04ad4dfef85a780179b2568c54801d2f88f5faa1bbe93ba911f34d5e4"
     },
     {
       "name": "03-exam-and-reports.js",
@@ -156,8 +156,8 @@
     },
     {
       "name": "11-supabase-data-sync.js",
-      "bytes": 23194,
-      "sha256": "bf088f3a13a092def43a56303c03cb4bb35864f0d7bef27ca9cf54bb753c1f98"
+      "bytes": 23977,
+      "sha256": "e0b213687d282cf36ca46e555e675e8ce4e7397da5f4b9446e5050bd234ed2c8"
     },
     {
       "name": "12-scanned-pdf-support.js",
@@ -201,13 +201,13 @@
     },
     {
       "name": "20-pnp-calendar.js",
-      "bytes": 16363,
-      "sha256": "3a3980993dc93c84deda90982aaab044e08ec19b9c89f83d4591bb7a93c10a69"
+      "bytes": 101921,
+      "sha256": "2db19feef1b926079b3b7d270c9927e3883bb2dd395e909c8f45abb1a2f9a366"
     },
     {
       "name": "21-revision-engine.js",
-      "bytes": 7458,
-      "sha256": "908a4531a5e2277aa937cf8e30102983ed8a3735f48fd8e25a959d2b3834061f"
+      "bytes": 8271,
+      "sha256": "0db9a4fc23949d7779cad8561248d1394d2e4774560d344299a99a11ca6285d6"
     },
     {
       "name": "22-upsc-prompts.js",
@@ -216,18 +216,18 @@
     },
     {
       "name": "23-spaced-revision.js",
-      "bytes": 25862,
-      "sha256": "08700ebeeb1e9f52b1f6948186f7ef4ed5ead8fd484b38c2dc2e646c4d9de278"
+      "bytes": 24805,
+      "sha256": "9ac83f0409943e9da21ae7c76da88779d9a8c2c01757fbeaad1dcfbbd1e55aef"
     },
     {
       "name": "24-master-schedule.js",
-      "bytes": 11981,
-      "sha256": "d0ca5ca6959d8ce64a917eab7367288ee45d94c2665265b43f2d7ca36b647de3"
+      "bytes": 173,
+      "sha256": "01e40579307d2b10519ac15145a78a2a18785f0af9348733e4e0daf01634bc2b"
     },
     {
       "name": "25-execution-dashboard.js",
-      "bytes": 16816,
-      "sha256": "938656505635c9fc21518947e838df911b0f9c0efd73cfead28d6025779c9571"
+      "bytes": 16805,
+      "sha256": "95c29544e614962fe568a1ab11ec61f64affccb3b406b271e2433d065aa97f45"
     },
     {
       "name": "26-custom-topics.js",
@@ -236,8 +236,8 @@
     },
     {
       "name": "27-daily-planner.js",
-      "bytes": 5797,
-      "sha256": "ac65d833adc000a6fac85865918fb9d4c64a8673edba68a75f0028c528431fd4"
+      "bytes": 6148,
+      "sha256": "d51150eba7cda5789340cc5e5c0ea20f4813980a020ea98010853c5adf42c2dc"
     },
     {
       "name": "28-study-tools.js",
@@ -266,8 +266,8 @@
     },
     {
       "name": "33-dashboard-model.js",
-      "bytes": 5197,
-      "sha256": "2ffcdc7b832bf18b5edd82e13e6d024f45f0a68a807aadddebf1da2d35c7c458"
+      "bytes": 5238,
+      "sha256": "a35ed409ddcf298a226870c72251e12b89a616b8eb791949867ef1b23db75442"
     },
     {
       "name": "34-dashboard-execution.js",
@@ -316,8 +316,8 @@
     },
     {
       "name": "43-native-workspace.js",
-      "bytes": 6940,
-      "sha256": "0389fb0fd05373408ae7e4e76eb3a74c0ca478899af5c7b56384680bc85eaaee"
+      "bytes": 7027,
+      "sha256": "a3e1c88fcd299b2b8b3c65921f7ede1556906d6ca996b5bc49759bae38b84f5c"
     },
     {
       "name": "44-exam-goal-model.js",
@@ -404,5 +404,5 @@
       "sha256": "4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782"
     }
   ],
-  "index_sha256": "f9b3b069a68be60f5782f1c0a4305a936cbecf7f16a31454eb06c7198141f011"
+  "index_sha256": "20fe9f60fe0ef40b1fa3a1e8d0bc409e888aad66b9c78ad682e9788cf6c2a267"
 }
