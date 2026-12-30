@@ -12,8 +12,8 @@ android {
         applicationId 'com.mistakelab.upsc.mobile'
         minSdk 24
         targetSdk 35
-        versionCode 71
-        versionName '63.1-spaced-delete'
+        versionCode 72
+        versionName '63.1-topic-import'
         manifestPlaceholders = [appLabel: 'MistakeLab']
     }
     buildTypes {

@@ -207,6 +207,7 @@ document.addEventListener('click',e=>{
  }else if(Object.hasOwn(tabs,k)){if(k!==tab)show(k)}
 });
 window.mlBack=()=>{
+ if(document.querySelector('.ml-confirm-backdrop--danger')){window.mlCloseConfirm?.();return true;}
  const modal=[...document.querySelectorAll('dialog[open]')].pop();
  if(modal){modal.close();return true}
  if(!$('cloudGate').classList.contains('cloud-hidden')){
