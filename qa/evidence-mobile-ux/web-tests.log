@@ -1,0 +1,96 @@
+PASS: All 52 JavaScript files parsed by Node
+PASS: 82 HTML paths, 6 CSS asset references, media and font assets, build identifier
+PASS: Script, stylesheet and vendor checksums
+PASS: Native converter adapter checksum and syntax
+✔ shared passage is attached to both questions without losing original options (8.581724ms)
+✔ passage-dependent question without context is flagged for review (1.125466ms)
+✔ superscript reconstruction preserves exponent rather than treating it as a separate line (0.750167ms)
+PASS dashboard rendering, date details, individual review move and weekly summary
+✔ tests/dashboard-ui.test.cjs (140.541373ms)
+PASS dashboard calculations, confidence weighting, backlog dates, weekly counts, study target and individual rescheduling
+✔ tests/dashboard.test.cjs (92.800777ms)
+✔ fresh exam setup and legacy UPSC records retain existing date without migration (32.571729ms)
+✔ JEE/NEET/CAT profiles and calendar validation (4.337829ms)
+✔ custom exam countdown, cutoff and checkpoints follow editable date; no UPSC scheduled tests (12.694734ms)
+✔ WebView compatibility restores missing methods and preserves Blob attachments (1.753952ms)
+✔ Complete exact Batch 3 master data reaches execution and dashboard (20.222484ms)
+PASS first question recovery with numbered statements and repeated cover notice
+PASS explicit cover + actual page boundary: recover Q1 without treating its numbered statements as question headers
+✔ tests/first-question-recovery.test.cjs (83.929211ms)
+✔ real library plus Strategy Lab wrapper renders populated synced library and preserves records (7.421602ms)
+✔ re-enter Tests after changing the active workspace and receiving synchronized attempts (2.211564ms)
+✔ filtering after strategy wrapper loads keeps settings, controls, and correct attempt counts (2.704187ms)
+✔ direct card call without index is backward-compatible, including missing legacy attempts (1.51097ms)
+✔ empty workspace remains a proper library view and not an exception (1.024776ms)
+✔ large populated library renders through decorated cards with correct counts (219.15172ms)
+✔ strategy wrapper forwards the actual per-render index, not just a fallback (2.064664ms)
+✔ actual native Tests dispatch renders a populated workspace and requests synchronization (3.501814ms)
+✔ home can display released practice without changing the existing schedule gate (20.114292ms)
+✔ mobile dock is attached to body, fixed at bottom, with active exam guard and five tabs (0.61802ms)
+✔ converter captures a real download anchor, returns matching bounded export bytes and clears queue (28.737148ms)
+✔ converter download hook refuses foreign origins and preserves non-download navigation (2.270601ms)
+✔ legacy UPSC preserved in full; JEE, NEET and CAT start empty and each retains separate test, revision, hours and notes (2.953919ms)
+✔ fresh account gets only chosen goal; editing a saved goal date retains all records (0.244935ms)
+✔ reset only clears selected goal; archived PDFs are retained and mapped for cloud serialization (1.142532ms)
+✔ malformed and duplicate nested records rejected without modifying previous workspace (0.317953ms)
+✔ cloud payload UPSC compatibility view does not lose current goal or saved tests (0.335059ms)
+✔ native snapshot uses actual existing data and does not mutate it (40.860366ms)
+✔ login, dialog, active quiz and expanded classic view keep native overlay disabled (2.51804ms)
+✔ only explicit routes and actual checkpoint keys are accepted (3.504128ms)
+✔ native planner exposes counts and ordered overdue checkpoints without losing full workspace data (5.253353ms)
+✔ large native planner limits snapshot size but preserves exact totals (9.71731ms)
+✔ snapshot invalidation bridge coalesces events and does not transmit workspace data (2.562496ms)
+✔ native home carries actual upcoming tests; rejects invalid or premature native starts (6.213683ms)
+✔ native schedules management opens even with no personal tests (2.140117ms)
+PASS pasted key application resets verification and clears conflicting answers
+✔ tests/paste-answer-key.test.cjs (149.306911ms)
+✔ personal schedule boundaries and official attempt count (1.096012ms)
+✔ schedule validation rejects invalid dates, scoring and release (0.385644ms)
+✔ India time input does not depend on device timezone (0.661375ms)
+✔ scheduled starts are blocked before opening and smart practice excludes that test (2.543497ms)
+✔ official attempt is tagged, receives full duration, and cannot start twice (1.041852ms)
+✔ practice opens after release and permits repeated attempts (0.972398ms)
+✔ entry closes ten minutes after scheduled start (0.11431ms)
+✔ home lists live then upcoming then practice-pending, without stale or deleted tests (16.17727ms)
+✔ home never fabricates a scheduled test when none exists (0.317763ms)
+✔ opened access becomes locked without modifying the schedule after ten minutes (0.9601ms)
+PASS preparation tabs, CSAT entry, checkpoint recall and test diagnosis rendering
+✔ tests/preparation-ui.test.cjs (134.743674ms)
+PASS schedule CSV validation and audit, test diagnosis, monthly calculations
+✔ tests/preparation.test.cjs (136.909409ms)
+PASS count inference, manual override, uncertain-count handling and markdown text
+✔ tests/question-count.test.cjs (111.681176ms)
+✔ question navigation draws the target and scrolls the question panel, not the page top (3.353424ms)
+✔ test timer and question timer retain existing live-update IDs (0.68491ms)
+✔ Batch 3 only: 108 unique original study blocks, 12 CSAT slots, 13 Sunday notes (6.210043ms)
+✔ Exact daily subject pairings and D1 through D30 dates; no invented topics or old tests (23.985123ms)
+✔ Migration resets old checkpoints once and preserves tests, study hours, execution logs and other goals (2.502616ms)
+✔ Date rollover, independent retry, deletion, invalid dates and optional D2 (10.445625ms)
+✔ Original manual scheduling and consolidation still work (0.509149ms)
+✔ library indexes question subjects, kinds and attempts without mutating records (5.622893ms)
+✔ reclassification, deletion and latest attempt immediately reflected on next render (2.822583ms)
+✔ 50,000-question synthetic classification and 1,000 attempts preserve totals (118.118682ms)
+✔ linear planner preserves original subject order and minute rounding across uneven groups (8.619255ms)
+✔ parallel submission retains live draft until committed, with one attempt and correct marking (4.367023ms)
+✔ failed storage rolls back this attempt, retains answers, prevents auto retry storm and allows manual retry (1.63838ms)
+✔ already committed attempt does not create duplicate on re-submission (3.114558ms)
+✔ auto expiry while confirmation is pending submits exactly once (1.082222ms)
+✔ cancelled confirmation does not save or discard an attempt (0.781734ms)
+PASS chart rendering, legend, accessible data and subject filtering
+✔ tests/subject-chart-ui.test.cjs (85.467963ms)
+PASS separate subject series, skipped denominator, missing data, filter colors, 15-attempt limit and custom labels
+✔ tests/subject-trends.test.cjs (82.34296ms)
+✔ missing cloud row does not claim synced or replace cached study records (2.805778ms)
+✔ manual sync requested during in-flight read is queued rather than silently dropped (11.087361ms)
+PASS text form creates review draft with selected metadata and CSAT marks
+✔ tests/text-quiz-ui.test.cjs (68.399786ms)
+PASS pasted combined/separate formats, answers, conflicts, missing questions and validation
+✔ tests/text-quiz.test.cjs (67.678111ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.837208

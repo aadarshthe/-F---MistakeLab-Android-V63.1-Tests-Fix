@@ -1,19 +1,15 @@
-# MistakeLab V63.1 — Complete Android source update
+# MistakeLab V63.1 — Mobile UX and in-app PYQ Converter update
 
-This is a **complete Android source repository**, based on the saved
-`MistakeLab-Android-Quiz-Source.zip` (V63.1, versionCode 67), the saved Ultimate web
-source, and the six saved personal-tests/dashboard/alignment/reschedule/confirmation/result-time
-patches. The older README files and QA logs are historical. This README and
-`qa/evidence-complete/QA_REPORT.md` describe the current package.
+This complete source is based byte-for-byte on the previously delivered versionCode 68 Android source ZIP. Current QA is in `qa/evidence-mobile-ux/QA_REPORT.md`. Prior README files and QA logs are historical.
 
 ## Included
 
-- Native Compose home: exam countdown, motivational headline, Upcoming tests with live/locked/release-pending states, actual India-time opening/closing/release dates, and official-entry button. Shows four nearest personal schedules plus View all; released practice remains in Protected Tests. The study calendar is shown separately, only where source dates explicitly contain tests.
+- Single persistent mobile workspace with Home, Plan, Tests, Stats and More fixed at the bottom. The original competing Compose overlay is no longer mounted. Home includes real scheduled and released practice tests, dates in IST, maximum marks, countdown, start and attempt history, plus actual study-plan tests.
 - Protected Tests in the embedded Test Library and tools: create/edit/remove a schedule, ten-minute official entry window, full selected test duration, separate practice release, repeated practice, attempt history, confirmation and rescheduling.
 - Existing quiz toolbar, total/per-question timers and next-question navigation; real start/submitted timestamps on new results; previous results say Not recorded if the timestamp was absent.
 - CSAT extraction improvements: shared passage context, missing passage review flag, superscripts, mismatched test-pair rejection and corroborated answer-key corrections. Retains Android local PDF module paths and first-question recovery. Review every imported question. Complex diagrams, OCR, and unusual formatting can still require manual correction.
 - Existing Batch 3 plan, daily planner, spaced revision, backlog, mocks, smart practice, analytics, multiple exam goals, local database, PDF storage/backup, cloud sync, and reminders are retained.
-- Warm ivory Ultimate-inspired light palette for the native cards and bundled workspace; native dark palette retained, compact mobile controls, reduced-motion aware CSS, contextual study sessions and subject labels on workload dates. PYQ Converter external link; no iframe. No self-download Android banner inside the installed app.
+- Warm ivory, white, yellow, pink, blue and mint semantic accents; neutral dark mode. Contextual study metrics, expandable long topics, compact weekly tracker. In-app PYQ Converter uses its original deployed page in an isolated Android WebView Activity, with Android document picker and export save dialog. Requires network access to load the independent converter; processing engine is unchanged. Converter text drafts persist through its existing localStorage mechanism, but re-upload source PDFs after closing/reopening if previews are needed. Exports up to 15 MB per file.
 - Credits: Made by Adarsh Tripathi with love ❤️.
 
 ## Important limitations
@@ -26,9 +22,9 @@ live account/network sync and cross-device official-attempt enforcement have not
 
 This archive includes source, not a signed APK. Build, lint and hardware testing require
 Android SDK 35, Java 17 and Gradle 8.9 (the included GitHub Actions workflow installs
-them). Native Compose/device rendering is not verified in this environment. The old
+them). Android compilation, emulator and hardware testing are not available in this environment. Chromium execution also failed because its binary was missing; browser viewport checks are provided but not claimed as passed. The old
 Android version's app IDs, debug suffix and signing policy are unchanged. versionCode
-is increased to 68, versionName remains 63.1-library-fix.
+is increased to 69, versionName is 63.1-mobile-ux.
 
 ## Update your existing GitHub repository from VS Code
 
@@ -46,7 +42,7 @@ is increased to 68, versionName remains 63.1-library-fix.
    git status
    git diff --stat
    git add .
-   git commit -m "Update MistakeLab Android V63.1 with upcoming tests"
+   git commit -m "Fix MistakeLab Android navigation and in-app converter"
    git push origin main
    ```
    If your branch is not main, use its actual name. Do not force-push.

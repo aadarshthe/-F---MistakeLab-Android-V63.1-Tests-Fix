@@ -33,3 +33,9 @@ for folder,field in [('css','styles'),('js','scripts'),('vendor','vendor')]:
   content=(root/folder/name).read_bytes()
   assert len(content)==info['bytes'] and hashlib.sha256(content).hexdigest()==info['sha256'], name
 print('PASS: Script, stylesheet and vendor checksums')
+
+for name, info in manifest.get('native', {}).items():
+ content=(root/'native'/name).read_bytes()
+ assert len(content)==info['bytes'] and hashlib.sha256(content).hexdigest()==info['sha256'], name
+ if name.endswith('.js') and shutil.which('node'): subprocess.run(['node','--check',str(root/'native'/name)],check=True)
+print('PASS: Native converter adapter checksum and syntax')

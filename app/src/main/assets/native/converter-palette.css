@@ -1,0 +1,48 @@
+/* Android-only presentation for the deployed converter's verified CSS tokens.
+   The converter page, processing engine and public site are not modified. */
+:root{
+ color-scheme:light;--bg:#F7F3EF;--bg2:#F7F3EF;--surface:#FFFFFF;
+ --glass:rgba(255,255,255,.92);--ink:#111111;--muted:#666666;--line:#DEDAD5;
+ --accent:#111111;--accent2:#666666;--soft:#A9D3EF;
+ --amber:#111111;--amberbg:#FFE59A;--red:#111111;--redbg:#EFB5C1;
+ --shadow:0 3px 12px #11111109;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#101010;--bg2:#151515;--surface:#191919;
+ --glass:rgba(25,25,25,.94);--ink:#F7F3EF;--muted:#B8B8B8;--line:#383838;
+ --accent:#FFE59A;--accent2:#A9D3EF;--soft:#263847;
+ --amber:#FFE59A;--amberbg:#383126;--red:#EFB5C1;--redbg:#402A31;--shadow:none;
+}
+body{background:var(--bg)!important;overflow-x:clip}
+header.glass{height:auto;min-height:48px;justify-content:flex-end;padding:4px 14px;backdrop-filter:none}
+header.glass .brand{display:none} /* Native header supplies the brand and title. */
+header.glass .head-actions{width:100%;justify-content:space-between}
+.private span,.dot{background:#B7E1D1}
+.dot.review{background:#FFE59A}.dot.invalid{background:#EFB5C1}
+.drop{border-color:var(--line)}.drop.loaded{background:#B7E1D1;color:#111111}
+.drop.loaded :is(h3,p){color:#111111}
+.fileicon{background:#A9D3EF;color:#111111}
+.primary{background:var(--accent);color:#FFFFFF}
+.primary:hover{background:var(--accent);opacity:.88}
+:root[data-theme=dark] .primary{color:#111111}
+.step.current b{background:#FFE59A;border-color:#FFE59A;color:#111111}
+.step.done b{background:#B7E1D1;border-color:#B7E1D1;color:#111111}
+.question-list button.active{background:#FFE59A;border-color:#FFE59A;color:#111111}
+.question-list button.active small{color:#111111}
+.pill:not(.review,.invalid){background:#B7E1D1;color:#111111}
+.pill.review{background:#FFE59A;color:#111111}.pill.invalid{background:#EFB5C1;color:#111111}
+.metric.good strong{color:var(--ink)}progress{accent-color:#111111}
+dialog::backdrop{background:#11111188;backdrop-filter:none}
+:root[data-theme=dark] progress{accent-color:#FFE59A}
+:root[data-theme=light] .message:not(:empty){background:#EFB5C1;padding:8px;border-radius:8px}
+@media(max-width:600px){
+ main{padding:18px 14px 24px}.hero h1{font-size:34px;letter-spacing:-1.4px}.hero{gap:10px;margin-bottom:22px}
+ .panel{border-radius:17px;padding:15px}.section-head{flex-wrap:wrap;gap:10px}
+ .settings,.upload-grid,.reviewbar-top,.editor .meta,.editor .options,.editor .answer,.download-list{grid-template-columns:minmax(0,1fr)}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.review-layout{grid-template-columns:minmax(0,1fr)}
+ .question-nav{position:static;max-height:36vh}.steps{gap:6px}.steps i{flex:1;min-width:0;width:auto}
+ .steps .step{font-size:12px;gap:5px}.step b{width:24px;height:24px}
+ input:not([type=checkbox]),textarea,select{font-size:16px}.primary,.secondary,.link{min-height:44px}
+ .actions,.export-buttons{gap:8px}.utility,footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

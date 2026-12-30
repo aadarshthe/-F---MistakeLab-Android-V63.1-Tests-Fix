@@ -29,6 +29,7 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingSave;
     private boolean backPending;
+    private boolean workspaceDark;
     private long backGeneration;
     private final android.os.Handler backHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -57,6 +58,7 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        web.addJavascriptInterface(new NavigationBridge(), "MistakeLabNavigation");
         web.addJavascriptInterface(new SaveBridge(), "MistakeLabAndroid");
         web.addJavascriptInterface(new ReminderBridge(), "MistakeLabReminders");
         web.setWebViewClient(new WebViewClient() {
@@ -85,6 +87,11 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
                 Uri uri = request.getUrl();
                 if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) return false;
                 if (!request.isForMainFrame()) return true;
+                if (ConverterActivity.isConverter(uri)) {
+                    startActivity(new Intent(LegacyWorkspaceActivity.this, ConverterActivity.class)
+                        .putExtra("dark", workspaceDark));
+                    return true;
+                }
                 if ("https".equals(uri.getScheme()) || "mailto".equals(uri.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                     catch (ActivityNotFoundException e) { Toast.makeText(LegacyWorkspaceActivity.this, "No app can open this link", Toast.LENGTH_LONG).show(); }
@@ -136,11 +143,30 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
     @Override protected void onDestroy() {
         backHandler.removeCallbacksAndMessages(null);
         if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
-        if (web != null) { web.removeJavascriptInterface("MistakeLabAndroid"); web.removeJavascriptInterface("MistakeLabReminders"); web.removeJavascriptInterface("MistakeLabUpdates"); web.stopLoading(); if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) web.getParent()).removeView(web); web.destroy(); }
+        if (web != null) { web.removeJavascriptInterface("MistakeLabNavigation"); web.removeJavascriptInterface("MistakeLabAndroid"); web.removeJavascriptInterface("MistakeLabReminders"); web.removeJavascriptInterface("MistakeLabUpdates"); web.stopLoading(); if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) web.getParent()).removeView(web); web.destroy(); }
         pendingSave = null;
         super.onDestroy();
     }
 
+    final class NavigationBridge {
+        @JavascriptInterface public void theme(boolean dark) {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                workspaceDark = dark;
+                int color = dark ? 0xFF101010 : 0xFFF7F3EF;
+                getWindow().getDecorView().setBackgroundColor(color);
+                if (web.getParent() instanceof android.view.View) ((android.view.View) web.getParent()).setBackgroundColor(color);
+                androidx.core.view.WindowInsetsControllerCompat controller =
+                    androidx.core.view.WindowCompat.getInsetsController(getWindow(), web);
+                controller.setAppearanceLightStatusBars(!dark);
+                controller.setAppearanceLightNavigationBars(!dark);
+                if (android.os.Build.VERSION.SDK_INT < 35) {
+                    getWindow().setStatusBarColor(color);
+                    getWindow().setNavigationBarColor(color);
+                }
+            });
+        }
+    }
     final class ReminderBridge {
         @JavascriptInterface public String settings() { return ReminderReceiver.settings(LegacyWorkspaceActivity.this); }
         @JavascriptInterface public void configure(String slot, boolean enabled, int hour, int minute) {

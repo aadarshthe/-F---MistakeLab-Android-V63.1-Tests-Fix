@@ -1,0 +1,22 @@
+Source PDF retry deferred: Storage denied
+Source PDF retry deferred: Storage denied
+✔ stale compare-and-swap write is rejected; dirty local records retained (3.546131ms)
+✔ network error retains dirty state; later manual retry uses same revision and persists (10.08673ms)
+✔ newer clean cloud state deferred while active quiz; applied after completion (1.217273ms)
+✔ clean cloud sync loads saved tests even with PDF storage unavailable; lazy refs survive subsequent writes (1.639562ms)
+✔ two-goal cloud pull keeps device selection and writes canonical UPSC with both saved test libraries (1.132997ms)
+✔ missing source PDF cannot block publishing entire structured mock library (0.842765ms)
+✔ failed PDF upload is independent of already committed tests; local blob retained (1.590569ms)
+✔ successful deferred PDF upload commits its path without losing quiz content (1.024115ms)
+✔ remote refresh preserves locally pending source PDF while receiving new tests (1.77311ms)
+✔ explicit guest recovery copies only selected goal unique tests and preserves guest records (1.233016ms)
+✔ structured 25, 50 and 100-question tests round trip between two independent clients; edits and deletion propagate (5.480912ms)
+✔ Batch 3 migrates an older cloud snapshot once, round trips new progress and preserves test library (4.802511ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.398969

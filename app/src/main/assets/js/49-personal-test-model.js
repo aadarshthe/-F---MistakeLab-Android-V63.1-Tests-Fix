@@ -34,16 +34,16 @@
   const label = status => ({LOCKED:'Upcoming',LIVE:'Live now',RELEASE_PENDING:'Practice opens later',PRACTICE_OPEN:'Practice available'})[status] || status;
   const dateLabel = n => new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(Number(n)))+' IST';
   // Upcoming and live test windows only; released practice is available in Protected Tests.
-  function homeSchedule(workspace,now=Date.now(),subject=t=>t.librarySubject||t.subject||t.paper||'Other') {
+  function homeSchedule(workspace,now=Date.now(),subject=t=>t.librarySubject||t.subject||t.paper||'Other',includePractice=false) {
     const tests=new Map((workspace.tests||[]).map(t=>[t.id,t]));
-    const priority={LIVE:0,LOCKED:1,RELEASE_PENDING:2};
+    const priority={LIVE:0,LOCKED:1,RELEASE_PENDING:2,...(includePractice?{PRACTICE_OPEN:3}:{})};
     const rows=(Array.isArray(workspace.personalProtectedTests)?workspace.personalProtectedTests:[]).filter(s=>{
       const t=tests.get(s?.testId);
       return t&&Array.isArray(t.qs)&&t.qs.length&&Object.hasOwn(priority,state(s,now));
     }).sort((a,b)=>priority[state(a,now)]-priority[state(b,now)]||Number(a.startAt)-Number(b.startAt));
     return {total:rows.length,items:rows.slice(0,4).map(s=>{
       const t=tests.get(s.testId),a=access(s,now);
-      return {id:String(s.id),title:String(t.name||'Untitled test'),subject:String(subject(t)),status:a.status,label:label(a.status),opens:dateLabel(s.startAt),closes:dateLabel(s.endAt),practice:dateLabel(s.practiceAt),duration:Number(s.duration),questions:t.qs.length,allowed:a.allowed,mode:a.mode||'',note:a.status==='LIVE'&&!a.allowed?(s.officialAttemptId?'Official attempt already started':'Entry window closed'):''};
+      return {id:String(s.id),title:String(t.name||'Untitled test'),subject:String(subject(t)),status:a.status,label:label(a.status),opens:dateLabel(s.startAt),closes:dateLabel(s.endAt),practice:dateLabel(s.practiceAt),duration:Number(s.duration),questions:t.qs.length,maximumMarks:Number(s.marks)*t.qs.length,nextAt:a.status==='LOCKED'?Number(s.startAt):a.status==='LIVE'?Number(s.endAt):a.status==='RELEASE_PENDING'?Number(s.practiceAt):null,allowed:a.allowed,mode:a.mode||'',note:a.status==='LIVE'&&!a.allowed?(s.officialAttemptId?'Official attempt already started':'Entry window closed'):''};
     })};
   }
   const api = {validate, state, access, fromKolkata, toKolkata, homeSchedule};

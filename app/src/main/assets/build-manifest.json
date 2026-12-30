@@ -1,6 +1,6 @@
 {
-  "version": "63.1-library-fix",
-  "index_size": 12542,
+  "version": "63.1-mobile-ux",
+  "index_size": 12543,
   "styles": [
     {
       "name": "analytics.css",
@@ -14,8 +14,8 @@
     },
     {
       "name": "android-ultimate.css",
-      "bytes": 3263,
-      "sha256": "9f434ba1003e2330885cad8c1d3a9b8ef1af957aa52a649df68a0ea418d32fad"
+      "bytes": 15975,
+      "sha256": "5ac7b4d6b01599476b19668f2aeac467f88a13d36c370d428397269602f093ce"
     },
     {
       "name": "backlog-tracker.css",
@@ -331,8 +331,8 @@
     },
     {
       "name": "42-mobile.js",
-      "bytes": 13090,
-      "sha256": "112397e293f2807db61e4255f4bb412b870d4c033f902ed2f4bc4df68f9df393"
+      "bytes": 18019,
+      "sha256": "dad5830e096a59a000ee357c668d62e38fdb26489d3e8282b66fb2eb16f794ce"
     },
     {
       "name": "43-native-workspace.js",
@@ -346,13 +346,13 @@
     },
     {
       "name": "45-exam-goal-ui.js",
-      "bytes": 14879,
-      "sha256": "0aa97e523dcb2d12bdad221454676193946d7f15c1b17731390de5d2e2ea0d0a"
+      "bytes": 14761,
+      "sha256": "724faca6aa220fa415e67839dec18be68f78fed82f9d4d68720840a456328946"
     },
     {
       "name": "49-personal-test-model.js",
-      "bytes": 3605,
-      "sha256": "a95c88881705155dc5abe5343c48e04f2ba6351bcaa11c2c93967f1774cd9fc2"
+      "bytes": 3844,
+      "sha256": "76564bebae6860be137320de0d3b655d2678420ff314c8cce7e6bcf8a200e044"
     },
     {
       "name": "50-personal-test-ui.js",
@@ -361,8 +361,8 @@
     },
     {
       "name": "51-scheduled-home.js",
-      "bytes": 2597,
-      "sha256": "cb7b742aecf5cf7bb23edb84e768a95da43c88d3a9b67972275610d37ff00b3a"
+      "bytes": 3819,
+      "sha256": "c3900efd098dd005e3db03527cf02c86a5a415b634bd62b5be3ff762f7e6075c"
     },
     {
       "name": "52-confirm-modal.js",
@@ -444,5 +444,15 @@
       "sha256": "4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782"
     }
   ],
-  "index_sha256": "0d94b25ed2b1633c1cf2bc6e02061a144cddb30dac3e08bf45e22e7638582584"
+  "index_sha256": "145597a578c0ae756e8c92390b2bd08c7ac623801ff02a7d11a963c000031cf4",
+  "native": {
+    "converter-export.js": {
+      "bytes": 2669,
+      "sha256": "c3c05a5859bccb9eb0b0c44db84eb169fac95f80b150d551d119d32e62949b8f"
+    },
+    "converter-palette.css": {
+      "bytes": 3110,
+      "sha256": "e05ba30a33bfed19cb63845ede4be3fb4bebf072854bdaca40aaa61123b3bf93"
+    }
+  }
 }

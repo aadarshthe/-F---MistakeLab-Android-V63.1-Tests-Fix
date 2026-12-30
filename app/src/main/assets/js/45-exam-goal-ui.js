@@ -123,7 +123,7 @@
    const back=document.createElement('button');back.textContent='Home';back.onclick=()=>show('dashboard');
    panel.append(h,p,retry,back);host.replaceChildren(panel);
  };
- show=function(route){try{if(route==='exam'&&tab!=='exam'&&!active&&!pending){ml30State.subject='All';ml30State.kind='All';ml30State.search='';}const entering=route==='exam'&&tab!=='exam';const result=previousShow(route);if(entering)setTimeout(()=>window.mlSyncTests?.(),0);return result}catch(e){console.error('Navigation failed',e);if(route==='exam'){window.mlRouteError(route,e);return;}throw e;}};
+ show=function(route){try{const entering=route==='exam'&&tab!=='exam';const result=previousShow(route);if(entering)setTimeout(()=>window.mlSyncTests?.(),0);return result}catch(e){console.error('Navigation failed',e);if(route==='exam'){window.mlRouteError(route,e);return;}throw e;}};
  window.mlOpenTests=()=>{if(!active&&!pending){window.mlSavedLibrary?.();window.mlSyncTests?.();}};
  const saveDraft=saveImport;
  saveImport=async function(...args){

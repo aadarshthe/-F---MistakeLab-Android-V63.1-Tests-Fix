@@ -19,15 +19,37 @@ const paths={
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 const act=(key,label,cls='')=>'<button type="button" class="'+cls+'" data-m="'+key+'">'+label+'</button>';
 const groups=[['Study',['dailyPlanner','spaced','execution','backlogTracker','revision','preparationTools']],['Practice',['exam','mocks','mistakes','smart','protectedTests']],['Progress',['insights','subjectperf','strategy']],['Storage',['files']]];
-const dock=[['dashboard','Home','home'],['dailyPlanner','Plan','plan'],['exam','Tests','test'],['insights','Stats','chart'],['all','More','more']];
+const converterUrl='https://aadarshthe.github.io/MistakeLab-PYQ-Converter/';
+const converterLink=(cls='m-converter-link')=>'<a class="'+cls+'" href="'+converterUrl+'">'+icon('book')+'<span>PYQ Converter</span>'+icon('next')+'</a>';
+const dock=[['dashboard','Home','home'],['dailyPlanner','Plan','plan'],['exam','Tests','test'],['insights','Stats','chart'],['mobileMore','More','more']];
 const tools=$('workspace-toolbar');
 const frame=document.createElement('div');frame.id='m-frame';
-frame.innerHTML='<div id="m-head"></div><div id="m-dock" role="navigation" aria-label="Main">'+dock.map(([k,t,i])=>act(k,icon(i)+t)).join('')+'</div>';
+frame.innerHTML='<div id="m-head"></div>';
 body.prepend(frame);
+// A fixed element must never be inside a transformed/filtered glass ancestor.
+const navDock=document.createElement('div');navDock.id='m-dock';navDock.setAttribute('role','navigation');navDock.setAttribute('aria-label','Main navigation');
+navDock.innerHTML=dock.map(([k,t,i])=>act(k,icon(i)+'<span>'+t+'</span>')).join('');
+body.append(navDock);
+tabs.mobileMore='More';
+const more=document.createElement('section');more.id='mobileMore';more.className='hide';
+document.querySelector('main').append(more);
+more.innerHTML='<div class="panel"><h2>All tools</h2><label class="m-find">'+icon('search')+'<input type="search" placeholder="Find a tool" aria-label="Find a tool"></label><div id="m-more-results"></div></div>';
+const moreInput=more.querySelector('input');
+function drawTools(target,q=''){
+ const matches=groups.map(([name,keys])=>{
+  const list=keys.filter(k=>tabs[k]&&(name+' '+tabs[k]).toLowerCase().includes(q));
+  return list.length?'<h3>'+name+'</h3>'+list.map(k=>act(k,esc(tabs[k])+icon('next'),'m-link')).join(''):'';
+ }).join('');
+ target.innerHTML=(('pyq converter previous year questions pdf'.includes(q))?'<h3>PDF tools</h3>'+converterLink():'')+matches||'<p>No tools found.</p>';
+}
+moreInput.addEventListener('input',()=>drawTools($('m-more-results'),moreInput.value.trim().toLowerCase()));
+drawTools($('m-more-results'));
+const scrollPositions=new Map();
+
 const sheet=document.createElement('dialog');sheet.id='m-sheet';body.append(sheet);
 const header=document.querySelector('body>header');
 const logo='<img src="assets/mistake-mark.webp" alt="">MistakeLab';
-let library='saved', expanded=false, last='', day=S.now(), scope='today';
+let library='saved', expanded=false, last='', day=S.now(), scope='today', lastDark=null;
 const pad=m=>Math.floor(m/60)+'h '+Math.floor(m%60)+'m';
 const date=(d,options)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{...options,timeZone:'UTC'});
 const close=()=>{if(sheet.open)sheet.close(); if(header.parentElement===sheet)tools.after(header)};
@@ -49,7 +71,7 @@ function openSheet(which){
   const input=sheet.querySelector('input');
   function filter(){
    const q=input.value.trim().toLowerCase();
-   $('m-results').innerHTML=groups.map(([name,keys])=>{
+   $('m-results').innerHTML=(('pyq converter previous year questions pdf'.includes(q))?'<h3>PDF tools</h3>'+converterLink():'')+groups.map(([name,keys])=>{
     const list=keys.filter(k=>tabs[k]&&(name+' '+tabs[k]).toLowerCase().includes(q));
     return list.length?'<h3>'+name+'</h3>'+list.map(k=>act(k,esc(tabs[k])+icon('next'),'m-link')).join(''):'';
    }).join('')||'<p>No tools found.</p>';
@@ -60,16 +82,26 @@ function openSheet(which){
  if(which==='search')sheet.querySelector('input').focus();
 }
 function chrome(){
- const isHome=tab==='dashboard',current=dock.find(x=>x[0]===tab)?.[0]||'all';
+ const isHome=tab==='dashboard',current=isHome?'dashboard':
+ groups[0][1].includes(tab)?'dailyPlanner':groups[1][1].includes(tab)?'exam':
+ groups[2][1].includes(tab)?'insights':'mobileMore';
+ const taking=!!active&&tab==='exam';
+ if(body.classList.contains('m-taking')!==taking)body.classList.toggle('m-taking',taking);
+ for(const b of navDock.children){
+  b.setAttribute('aria-current',b.dataset.m===current?'page':'false');
+  b.disabled=taking&&b.dataset.m!=='exam';
+ }
+ const dark=body.classList.contains('dark');if(dark!==lastDark){lastDark=dark;try{window.MistakeLabNavigation?.theme(dark)}catch(_){}}
  if(last!==tab){
   $('m-head').innerHTML=(isHome?act('dashboard',logo,'m-brand'):'<button class="m-round" aria-label="Back" data-m="back">'+icon('back')+'</button><strong>'+esc(tabs[tab])+'</strong>')+
   '<button class="m-round" data-m="account" aria-label="Account, sync and theme">'+icon('user')+'</button>';
-  for(const b of $('m-dock').children)b.setAttribute('aria-current',b.dataset.m===current?'page':'false');
   last=tab;
  }
+ const account=$('m-head').querySelector('[data-m=account]');if(account)account.disabled=taking;
 }
 function home(){
- const root=$('dashboard'), quote=$('ml28-quote');
+ const root=$('dashboard'), quote=$('ml28-quote'), upcoming=$('scheduled-home');
+ const openTopics=new Set([...root.querySelectorAll('#m-home details[open]')].map(x=>x.dataset.key));
  $('m-home')?.remove();
  const now=S.now(),t=M.tasks(data), mins=Math.floor(M.studyMinutes(data,now)),goal=M.goal(data);
  const late=t.filter(x=>x.date<now&&!x.done).length,rev=t.filter(x=>x.date===now&&!x.done&&x.stage>1).length;
@@ -77,29 +109,39 @@ function home(){
  const when=scope==='today'?now:scope==='missed'?S.plus(now,-1):S.plus(now,1);
  const rows=t.filter(x=>x.date===when&&(scope!=='missed'||!x.done)).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||M.priority(a)-M.priority(b));
  const home=document.createElement('div');home.id='m-home';
+ const lengths=(data.tools40?.sessions||[]).filter(x=>x.date===now).map(x=>Math.floor((Number(x.seconds)||0)/60)).concat((data.hours41?.manual||[]).filter(x=>x.date===now).map(x=>Number(x.minutes)||0));
+ let streak=0,streakDate=M.studyMinutes(data,now)>0?now:S.plus(now,-1);
+ while(streak<3660&&M.studyMinutes(data,streakDate)>0){streak++;streakDate=S.plus(streakDate,-1);}
+ const radar=t.filter(x=>!x.done&&x.stage>1);
+ const pending=rows.find(x=>!x.done);
+ const planned=typeof PNP35==='undefined'?[]:[...new Set(PNP35.topics.map(x=>x.date).filter(d=>d>=now))].sort().flatMap(d=>M.testItems(d).map(x=>({...x,date:d}))).slice(0,4);
  const shortcuts=[['custom','Add topic','plus'],['spaced','Revision','retry'],['mistakes','Mistakes','book'],['smart','Practice','check']];
  home.innerHTML=`
+ <div class="m-home-tools">${converterLink()}</div>
  <button data-m="search" class="m-find">${icon('search')}Search study tools${icon('arrow')}</button>
  <div class="m-hero"><div><div class="m-cap">${esc(currentExamGoal().title)}</div><div id="m-days"></div>
  <span>${esc(ExamGoal.dateLabel(data))}</span><button class="alt eg-edit-date" onclick="mlEditExamGoal()">Switch goal ▾</button>${act('dailyPlanner','Plan my day '+icon('arrow'),'m-black')}</div><img src="assets/study.svg" alt=""></div>
+ ${planned.length?'<section class="m-context m-planned"><h3>Planned tests</h3>'+planned.map(x=>'<div><small>'+esc(date(x.date,{month:'short',day:'numeric'}))+' · '+esc(x.subject)+'</small><b>'+esc(x.title)+'</b></div>').join('')+act('dailyPlanner','Open daily planner '+icon('next'),'m-link')+'</section>':''}
  <div class="m-today"><div><small>TODAY’S PLAN</small><h2>Ready to study?</h2><p>${t.filter(x=>x.date===now&&!x.done&&x.stage===1).length} new topics · ${rev} revisions due · ${late} overdue</p></div>${act('dailyPlanner','Start studying '+icon('arrow'),'m-black')}</div>
  <div class="m-row"><h2>Study time</h2><button data-hours="log" class="m-pill">${icon('plus')} Log time</button></div>
  <div class="m-time"><button data-hours="goal" aria-label="Change daily study target"><b>${pad(mins)}</b> / ${pad(goal)}</button><button data-hours="history">${mins>=goal?'Goal reached':pad(goal-mins)+' left'} ${icon('next')}</button></div>
  <progress aria-label="Daily study time" max="${goal}" value="${Math.min(mins,goal)}"></progress>
- <div class="m-week">${Array.from({length:7},(_,i)=>{
+ <div class="m-week" aria-label="Weekly study time">${Array.from({length:7},(_,i)=>{
   const d=S.plus(weekStart,i),hit=M.studyMinutes(data,d)>=goal;
-  return '<button data-d47="date" data-key="'+d+'" aria-label="'+date(d,{month:'long',day:'numeric'})+' '+pad(M.studyMinutes(data,d))+'" class="'+(d===now?'now ':'')+(hit?'hit':'')+'">'+date(d,{weekday:'short'}).slice(0,2)+'<strong>'+(hit?'✓':Number(d.slice(-2)))+'</strong></button>';
+  return '<button data-d47="date" data-key="'+d+'" aria-label="'+date(d,{month:'long',day:'numeric'})+' '+pad(M.studyMinutes(data,d))+'" class="'+(d===now?'now ':'')+(hit?'hit':'')+'">'+'<strong>'+Number(d.slice(-2))+'</strong><span>'+date(d,{weekday:'short'})+'</span><small>'+pad(M.studyMinutes(data,d))+'</small></button>';
  }).join('')}</div>
+ <section class="m-context"><h3>Study at a glance</h3><div class="m-context-grid"><div><small>Sessions today</small><b>${lengths.length}</b></div><div><small>Longest session</small><b>${pad(Math.max(0,...lengths))}</b></div><div><small>Study streak</small><b>${streak} days</b></div></div><h3>Revision radar</h3><div class="m-context-grid"><div><small>Due today</small><b>${rev}</b></div><div><small>Overdue</small><b>${radar.filter(x=>x.date<now).length}</b></div><div><small>Next 7 days</small><b>${radar.filter(x=>x.date>now&&x.date<=S.plus(now,7)).length}</b></div></div>${pending?'<p><strong>Next task · '+esc(pending.subject)+'</strong></p><details class="m-topic"><summary>'+esc(pending.title.length>110?pending.title.slice(0,110).trim()+'…':pending.title)+'</summary><p>'+esc(pending.title)+'</p></details>'+act('dailyPlanner','Open daily planner '+icon('next'),'m-link'):''}</section>
  <div class="m-row"><h2>Quick actions</h2>${act('all','See all','m-pill')}</div>
  <div class="m-quick">${shortcuts.map(([k,n,i])=>act(k,'<span>'+icon(i)+'</span>'+n)).join('')}</div>
  <div id="m-quote"></div>
  <div class="m-row"><h2>Daily planner</h2>${act('backlogTracker','Backlog · '+late,'m-pill')}</div>
  <div class="m-tabs">${[['missed','Yesterday'],['today','Today'],['next','Tomorrow']].map(([k,n])=>'<button data-scope="'+k+'" aria-pressed="'+(scope===k)+'">'+n+'</button>').join('')}</div>
- <div class="m-tasks">${rows.slice(0,4).map(x=>`<div class="m-task"><button data-d47="tick" data-key="${esc(x.key)}" aria-label="${x.done?'Undo':'Complete'} ${esc(x.title)}" aria-pressed="${!!x.done}"><span>${x.done?icon('check'):''}</span></button><div><small>${esc(x.subject)} · ${x.stage?'D'+x.stage:'Test'}</small><b>${esc(x.title)}</b></div>${x.done?'':`<button data-d47="study" data-key="${esc(x.key)}" class="m-pill">Start</button>`}</div>`).join('')||'<p>'+(scope==='missed'?'No unfinished topics from yesterday.':'No study topics scheduled. '+act('custom','Add a topic','m-pill'))+'</p>'}</div>
+ <div class="m-tasks">${rows.slice(0,4).map(x=>`<div class="m-task"><button data-d47="tick" data-key="${esc(x.key)}" aria-label="${x.done?'Undo':'Complete'} ${esc(x.title)}" aria-pressed="${!!x.done}"><span>${x.done?icon('check'):''}</span></button><div><small>${esc(x.subject)} · ${x.stage?'D'+x.stage:'Test'}</small>${x.title.length>110?'<details class="m-topic" data-key="'+esc(x.key)+'" '+(openTopics.has(String(x.key))?'open':'')+'><summary>'+esc(x.title.slice(0,110).trim()+'…')+'</summary><p>'+esc(x.title)+'</p></details>':'<b>'+esc(x.title)+'</b>'}</div>${x.done?'':`<button data-d47="study" data-key="${esc(x.key)}" class="m-pill">Start</button>`}</div>`).join('')||'<p>'+(scope==='missed'?'No unfinished topics from yesterday.':'No study topics scheduled. '+act('custom','Add a topic','m-pill'))+'</p>'}</div>
  ${act('dailyPlanner','Open daily planner'+icon('next'),'m-link')}
  ${act('execution','Today’s revision workload <span>'+rev+' due</span>'+icon('next'),'m-link')}
  ${act('reports',(expanded?'Hide':'Show')+' full dashboard '+icon('next'),'m-link')}`;
  root.prepend(home);
+ if(upcoming)home.prepend(upcoming);
  if(quote)$('m-quote').append(quote);
  root.classList.toggle('m-full',expanded);
  updateDays();
@@ -116,8 +158,7 @@ function setLibrary(mode){
 }
 function setupLibrary(){
  const host=$('exam'),pdf=$('qp')?.closest('.panel');
- const entering=!!active&&tab==="exam"&&!body.classList.contains("m-taking");if(entering)window.scrollTo(0,0);
- body.classList.toggle('m-taking',!!active&&tab==='exam');
+ chrome();
  if(!pdf||!$('text-quiz-import')||$('m-library'))return;
  pdf.classList.add('m-pdf');
  host.insertAdjacentHTML('afterbegin','<div class="m-tabs" id="m-library">'+[['saved','My tests'],['pdf','Import PDF'],['text','Paste text']].map(([k,n])=>'<button data-library="'+k+'">'+n+'</button>').join('')+'</div>');
@@ -128,7 +169,22 @@ window.mlSavedLibrary=()=>setLibrary('saved');
 const prior=render;
 render=function(...args){const result=prior.apply(this,args);chrome();if(tab==='dashboard')home();return result};
 const prev=show;
-show=function(k){close();const before=tab;const out=prev(k);if(before!==tab||k==='dashboard')window.scrollTo(0,0);return out};
+show=function(k){
+ close();const before=tab;
+ if(k===before)return prev(k);
+ if(active&&k!=='exam')return;
+ scrollPositions.set(before,window.scrollY);
+ if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+ const out=prev(k);
+ if(before!==tab){
+  if(tab==='mobileMore')drawTools($('m-more-results'),moreInput.value.trim().toLowerCase());
+  const destination=tab;
+  // Wait for layout after the existing render, but never fight the user's touch.
+  window.scrollTo(0,scrollPositions.get(destination)||0);
+  chrome();
+ }
+ return out;
+};
 const observer=new MutationObserver(setupLibrary);observer.observe($('exam'),{childList:true});
 $('m-local').onclick=()=>$('cloudGuest').click();
 sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)close()});
@@ -142,11 +198,12 @@ document.addEventListener('click',e=>{
  const k=b.dataset.m;if(!k)return;
  if(k==='close')close();
  else if(k==='back')window.mlBack();
- else if(['account','search','all'].includes(k))openSheet(k);
+ else if(k==='all')show('mobileMore');
+ else if(['account','search'].includes(k))openSheet(k);
  else if(k==='custom')$('custom-dashboard')?.click();
  else if(k==='reports'){
   expanded=!expanded;home();if(expanded)$('d47-next')?.scrollIntoView({block:'start'});
- }else if(Object.hasOwn(tabs,k)){if(k==='exam')library='saved';show(k)}
+ }else if(Object.hasOwn(tabs,k)){if(k!==tab)show(k)}
 });
 window.mlBack=()=>{
  const modal=[...document.querySelectorAll('dialog[open]')].pop();
@@ -155,7 +212,7 @@ window.mlBack=()=>{
   if(!$('ml33LoginView').hidden){window.ml33View('home');return true}
   return false;
  }
- if(active)return false;
+ if(active){alert('Your test is in progress. Submit it before leaving.');return true;}
  if(tab==='exam'&&library!=='saved'&&$('m-library')){setLibrary('saved');window.scrollTo(0,0);return true}
  if(tab!=='dashboard'){if(!$('wn-back').disabled)$('wn-back').click();else show('dashboard');return true}
  return false;
@@ -163,6 +220,7 @@ window.mlBack=()=>{
 const refresh=()=>{if(tab==='dashboard'&&day!==S.now()){day=S.now();scope='today';render()}else updateDays()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(refresh,60000);
+new MutationObserver(chrome).observe(body,{attributes:true,attributeFilter:['class']});
 chrome();setupLibrary();
 if(window.__mlLocalReady)render();
 })();
