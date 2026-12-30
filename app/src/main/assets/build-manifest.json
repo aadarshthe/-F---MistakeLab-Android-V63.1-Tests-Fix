@@ -1,6 +1,6 @@
 {
-  "version": "63.1-mobile-ux",
-  "index_size": 12543,
+  "version": "63.1-test-reminders",
+  "index_size": 12591,
   "styles": [
     {
       "name": "analytics.css",
@@ -176,8 +176,8 @@
     },
     {
       "name": "11-supabase-data-sync.js",
-      "bytes": 24042,
-      "sha256": "f1bf00077297cf3bc242be47014cd3fb7e14dd7a1f64b4527d4995991d3c022b"
+      "bytes": 24640,
+      "sha256": "d751a537c922fdbcf76e96e0171e51b56c45d6f456c2e1ae5db003ed56d5b320"
     },
     {
       "name": "12-scanned-pdf-support.js",
@@ -331,8 +331,8 @@
     },
     {
       "name": "42-mobile.js",
-      "bytes": 18019,
-      "sha256": "dad5830e096a59a000ee357c668d62e38fdb26489d3e8282b66fb2eb16f794ce"
+      "bytes": 18131,
+      "sha256": "0ad8e78d664ca5fe1a46e88268d6dc00975ae6e8e163b43912296eda2ab1d7bb"
     },
     {
       "name": "43-native-workspace.js",
@@ -368,6 +368,11 @@
       "name": "52-confirm-modal.js",
       "bytes": 2470,
       "sha256": "dc725f4de000004a7ad07a5d865eb9a43ef27e0fcd96d18cdf6e74787ea99059"
+    },
+    {
+      "name": "53-test-reminders.js",
+      "bytes": 6304,
+      "sha256": "a1b5885ebfdfc6859a762f480244c61c3685e8ddea9b537359fcda32f1f62796"
     },
     {
       "name": "android-downloads.js",

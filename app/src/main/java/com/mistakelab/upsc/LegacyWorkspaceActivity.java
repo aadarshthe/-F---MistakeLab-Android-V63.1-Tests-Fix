@@ -30,11 +30,28 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
     private byte[] pendingSave;
     private boolean backPending;
     private boolean workspaceDark;
+    private String pendingTestReminderTarget;
+
+    private synchronized void readTestReminderIntent(Intent intent) {
+        if (intent != null && TestReminderReceiver.OPEN.equals(intent.getAction())) {
+            String id = intent.getStringExtra("testScheduleId");
+            if (id != null && !id.isEmpty() && id.length() <= 256) pendingTestReminderTarget = id;
+            intent.removeExtra("testScheduleId");
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readTestReminderIntent(intent);
+        if (web != null) web.evaluateJavascript("window.mlRefreshTestReminders && window.mlRefreshTestReminders()", null);
+    }
     private long backGeneration;
     private final android.os.Handler backHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        readTestReminderIntent(getIntent());
         web = new WebView(this);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -168,6 +185,42 @@ public class LegacyWorkspaceActivity extends androidx.activity.ComponentActivity
         }
     }
     final class ReminderBridge {
+        @JavascriptInterface public String testSettings() { return TestReminderReceiver.settings(LegacyWorkspaceActivity.this); }
+        @JavascriptInterface public boolean reconcileTests(String snapshot) { return TestReminderReceiver.replace(LegacyWorkspaceActivity.this, snapshot); }
+        @JavascriptInterface public void clearTests() { TestReminderReceiver.clear(LegacyWorkspaceActivity.this); }
+        @JavascriptInterface public String takeTestReminderTarget() {
+            synchronized (LegacyWorkspaceActivity.this) {
+                String id = pendingTestReminderTarget;
+                pendingTestReminderTarget = null;
+                return id;
+            }
+        }
+        @JavascriptInterface public void setTestRemindersEnabled(boolean on) {
+            TestReminderReceiver.setEnabled(LegacyWorkspaceActivity.this, on);
+        }
+        @JavascriptInterface public void requestTestNotifications() {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 34);
+                else try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } catch (ActivityNotFoundException ignored) {}
+            });
+        }
+        @JavascriptInterface public void requestTestExactPermission() {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || android.os.Build.VERSION.SDK_INT < 31 || TestReminderReceiver.exact(LegacyWorkspaceActivity.this)) return;
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException | SecurityException ignored) {}
+            });
+        }
+        @JavascriptInterface public void rearmTestReminders() { TestReminderReceiver.reschedule(LegacyWorkspaceActivity.this); }
+
         @JavascriptInterface public String settings() { return ReminderReceiver.settings(LegacyWorkspaceActivity.this); }
         @JavascriptInterface public void configure(String slot, boolean enabled, int hour, int minute) {
             runOnUiThread(() -> {
