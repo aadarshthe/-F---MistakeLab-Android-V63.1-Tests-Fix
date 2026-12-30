@@ -7,7 +7,7 @@
     backlog:'backlogTracker', mistakes:'mistakes', practice:'smart',
     workload:'execution', reports:'reports', queue:'revision',
     mocks:'mocks', subject:'subjectperf', strategy:'strategy',
-    tools:'preparationTools', backup:'files'
+    tools:'preparationTools', backup:'files', scheduledTests:'protectedTests'
   });
   function model() {
     const S=Study35,M=Dashboard47, now=S.now(), all=M.tasks(data);
@@ -26,7 +26,16 @@
     const tasks=periods.map(ts=>ts.slice().sort(taskOrder).slice(0,100).map(toTask));
     const backlog=overdue.slice().sort(taskOrder).slice(0,100).map(toTask);
     const quote=document.querySelector('.ml28-quote-text');
+    const scheduled=typeof MLPersonalTestModel==='undefined'?{total:0,items:[]}:MLPersonalTestModel.homeSchedule(data,Date.now(),t=>typeof ml30Subject==='function'?ml30Subject(t):t.subject||t.paper||'Other');
+    const calendarTests=typeof PNP35==='undefined'?[]:[...new Set(PNP35.topics.map(t=>t.date).filter(d=>d>=now))].sort().flatMap(date=>M.testItems(date).map(t=>({title:t.title,subject:t.subject,date}))).slice(0,4);
+    const logs=(data.tools40?.sessions||[]).filter(x=>x.date===now);
+    const manual=(data.hours41?.manual||[]).filter(x=>x.date===now);
+    const lengths=logs.map(x=>Math.floor((Number(x.seconds)||0)/60)).concat(manual.map(x=>Number(x.minutes)||0));
+    let streak=0,streakDate=M.studyMinutes(data,now)>0?now:S.plus(now,-1);
+    while(streak<3660&&M.studyMinutes(data,streakDate)>0){streak++;streakDate=S.plus(streakDate,-1);}
     return {
+      calendarTests,studySessions:lengths.length,longestSession:lengths.reduce((max,v)=>Math.max(max,v),0),studyStreak:streak,
+      scheduledTests:scheduled.items,scheduledTotal:scheduled.total,
       date:now, daysLeft:Math.max(0,Math.round((Date.parse(S.exam)-Date.parse(now))/86400000)), examTitle:currentExamGoal().title,examDate:ExamGoal.dateLabel(data),
       dark:document.body.classList.contains('dark'),
       minutes:Math.floor(M.studyMinutes(data,now)),goal:goal,
@@ -36,14 +45,14 @@
       week:Array.from({length:7},(_,i)=>{const day=S.plus(weekStart,i);return {date:day,minutes:Math.floor(M.studyMinutes(data,day))};}),
       tasks,
       sourceNotes:[-1,0,1].map(offset=>S.sourceNotes(S.plus(now,offset),data.plan35)),
-      workload:Array.from({length:14},(_,i)=>{const day=S.plus(now,i),w=M.work(data,day,byDay.get(day)||[]);return {date:day,minutes:w.total,band:w.band};}),
+      workload:Array.from({length:14},(_,i)=>{const day=S.plus(now,i),w=M.work(data,day,byDay.get(day)||[]);return {date:day,minutes:w.total,band:w.band,subjects:[...new Set([...w.due,...w.tests].map(t=>String(t.subject||'')).filter(Boolean))]};}),
       quote:quote?.textContent?.trim()||'',quoteSource:document.querySelector('.ml28-quote-source')?.textContent?.trim()||''
     };
   }
   function eligible() {
     return Boolean(window.__mlLocalReady && tab==='dashboard' &&
       document.getElementById('cloudGate')?.classList.contains('cloud-hidden') &&
-      !ExamGoal.needsSetup(data) && !document.querySelector('dialog[open]') &&
+      !ExamGoal.needsSetup(data) && !document.querySelector('dialog[open]') && !document.querySelector('.ml-confirm-backdrop') &&
       !document.getElementById('dashboard')?.classList.contains('m-full') && !active);
   }
   function snapshot() {
@@ -90,6 +99,15 @@
       }
       if(action==='task') {show('dailyPlanner');return true;}
       if(action==='toggle'||action==='study')return checkpointAction(action==='toggle'?'tick':'study',key);
+      if(action==='scheduledStart'){
+        const s=(data.personalProtectedTests||[]).find(item=>String(item.id)===key);
+        if(!s||!MLPersonalTestModel.access(s).allowed||!(data.tests||[]).some(t=>t.id===s.testId&&t.qs?.length))return false;
+        show('exam');
+        if(tab!=='exam')return false;
+        window.mlOpenTests?.();
+        startExam(s.testId);
+        return true; // Show existing library even if an unfinished test must be resumed.
+      }
       if(!Object.prototype.hasOwnProperty.call(actions,action))return false;
       const route=actions[action];
       if(['all','account','search','custom','reports'].includes(route)){

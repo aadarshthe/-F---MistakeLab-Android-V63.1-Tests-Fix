@@ -21,11 +21,11 @@ private val Dark = darkColorScheme(
     outline = Color(0xFF49584D)
 )
 private val Light = lightColorScheme(
-    primary = Color(0xFF386624), onPrimary = Color.White,
-    background = Color(0xFFF5F7EF), onBackground = Color(0xFF18241B),
-    surface = Color.White, onSurface = Color(0xFF18241B),
-    surfaceVariant = Color(0xFFE2EAD9), onSurfaceVariant = Color(0xFF506052),
-    outline = Color(0xFF9BAA96)
+    primary = Color(0xFF111111), onPrimary = Color.White,
+    background = Color(0xFFF7F3EF), onBackground = Color(0xFF111111),
+    surface = Color.White, onSurface = Color(0xFF111111),
+    surfaceVariant = Color(0xFFF7F3EF), onSurfaceVariant = Color(0xFF666666),
+    outline = Color(0xFFC6C0BA), secondary = Color(0xFF111111), secondaryContainer = Color(0xFFFFE59A), onSecondaryContainer = Color(0xFF111111)
 )
 val Manrope = FontFamily(Font(R.font.manrope_regular), Font(R.font.manrope_bold, FontWeight.Bold))
 private val StudyTypography = Typography(

@@ -24,7 +24,7 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     val dark = c.background.luminance() < 0.3f
     val shape = RoundedCornerShape(25.dp)
     val highlight = if (dark) Color.White.copy(alpha = .19f) else Color.White
-    val base = if (dark) Color(0xFF151D17) else Color(0xFFFCFFF9)
+    val base = if (dark) Color(0xFF151D17) else Color(0xFFFFFFFF)
     Box(
         modifier.clip(shape)
             .background(Brush.linearGradient(listOf(base, c.surface, base)))
@@ -47,12 +47,12 @@ fun Modifier.frostedHomeHeader(): Modifier {
         .clip(shape)
         .background(Brush.linearGradient(listOf(
             Color.White.copy(alpha = .92f),
-            Color(0xFFF2F8F0).copy(alpha = .78f),
+            Color(0xFFF7F3EF).copy(alpha = .78f),
             Color.White.copy(alpha = .84f)
         )))
         .border(1.dp, Brush.linearGradient(listOf(
             Color.White,
-            Color(0xFFDCE6D7).copy(alpha = .62f),
+            Color(0xFFE1DCD6).copy(alpha = .62f),
             Color.White.copy(alpha = .82f)
         )), shape)
 }

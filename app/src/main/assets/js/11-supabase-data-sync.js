@@ -10,7 +10,7 @@ const idbPut=(key,value)=>new Promise((resolve,reject)=>{const tx=db.transaction
 const cacheKey=()=> 'cloud:'+user.id;
 const say=(s)=>{document.getElementById('cloudStatus').textContent=s;document.getElementById('cloudMessage').textContent=s};
 const gate=(on)=>{document.getElementById('cloudGate').classList.toggle('cloud-hidden',!on);document.querySelector('main').inert=on;document.querySelector('header').inert=on;for(const el of document.querySelectorAll('.wn-toolbar,body>footer,#wn-shade'))el.inert=on;document.documentElement.classList.remove('ml341-boot');};
-const sessionBusy=()=>!!window.mlBackupBusy || (typeof mb!=='undefined'&&mb.mode==='quiz') || !!window.mlGoalTransition || !!document.querySelector('dialog[open]')?.open || !!active || (typeof pending!=='undefined'&&!!pending) || (typeof v16Busy!=='undefined'&&v16Busy) || (typeof smart!=='undefined'&&smart.step===4);
+const sessionBusy=()=>!!window.mlBackupBusy || (typeof mb!=='undefined'&&mb.mode==='quiz') || !!window.mlGoalTransition || !!document.querySelector('dialog[open]')?.open || !!document.querySelector('.ml-confirm-backdrop')?.isConnected || !!active || (typeof pending!=='undefined'&&!!pending) || (typeof v16Busy!=='undefined'&&v16Busy) || (typeof smart!=='undefined'&&smart.step===4);
 const pause=()=>new Promise(r=>setTimeout(r,40));
 async function ensureSession(){let {data:{session},error}=await client.auth.getSession();if(error||!session||session.user.id!==user?.id)throw Error('Session changed. Sign in again.');}
 async function persist(){if(user)await idbPut(cacheKey(),{workspace:data,revision:rev,dirty});}

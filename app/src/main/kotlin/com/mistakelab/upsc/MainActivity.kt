@@ -1,5 +1,7 @@
 package com.mistakelab.upsc
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -148,7 +150,7 @@ class MainActivity : LegacyWorkspaceActivity() {
             controller.isAppearanceLightStatusBars = !snapshot.dark
             controller.isAppearanceLightNavigationBars = !snapshot.dark
             if (android.os.Build.VERSION.SDK_INT < 35) {
-                window.statusBarColor = if (snapshot.dark) 0xFF000000.toInt() else 0xFFF5F7EF.toInt()
+                window.statusBarColor = if (snapshot.dark) 0xFF000000.toInt() else 0xFFF7F3EF.toInt()
                 window.navigationBarColor = window.statusBarColor
             }
         }
@@ -157,6 +159,11 @@ class MainActivity : LegacyWorkspaceActivity() {
     private fun dispatch(action: String, key: String) {
         if (!canRefresh() || dispatchPending) return
         when (action) {
+            "pyqConverter" -> {
+                try { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://aadarshthe.github.io/MistakeLab-PYQ-Converter/"))) }
+                catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this,"No browser available.",Toast.LENGTH_SHORT).show() }
+                return
+            }
             "home", "plan", "backlog" -> { model.navigate(action); return }
         }
         val actual = when (action) {

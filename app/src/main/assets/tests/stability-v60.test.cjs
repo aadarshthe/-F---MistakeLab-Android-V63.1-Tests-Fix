@@ -37,14 +37,14 @@ test('linear planner preserves original subject order and minute rounding across
 
 function quizFixture(){
  const host={inert:false},store=new Map(),calls={save:0,alerts:[],view:[]};
- const c=vm.createContext({Date,console,structuredClone,host,calls,window:{},localStorage:{removeItem:k=>store.delete(k),setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null},alert:s=>calls.alerts.push(s),confirm:()=>true,$:()=>host});
+ const c=vm.createContext({Date,console,structuredClone,host,calls,window:{mlConfirm:async()=>true},localStorage:{removeItem:k=>store.delete(k),setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null},alert:s=>calls.alerts.push(s),confirm:()=>true,$:()=>host});
  const src=read('03-exam-and-reports.js');
- vm.runInContext(`const letters='ABCD',subs=['Polity'];let active={id:'attempt',test:'test',name:'Test',qs:[{n:1,text:'Q1',subject:'Polity',opts:['a','b','c','d'],key:0},{n:2,text:'Q2',subject:'Polity',opts:['a','b','c','d'],key:0},{n:3,text:'Q3',subject:'Economy',opts:['a','b','c','d'],key:0}],answers:{0:0,1:1},times:{},confidence:{0:'Low',1:'High'},flags:{},marks:2,penalty:.33,limit:600,start:Date.now()},idx=0,examSubmitting=false,examRetryRequired=false,data={mocks:[],attempts:[],mistakes:[],tests:[]};let sequence=0;const localDate=()=> '2026-12-26',tickTime=()=>{},uid=()=> 'm'+(++sequence),viewAttempt=id=>calls.view.push(id);let resolveSave,rejectSave;const save=()=>{calls.save++;return new Promise((res,rej)=>{resolveSave=res;rejectSave=rej})};function persistLive(){if(active&&!examSubmitting)localStorage.setItem('ml-live',JSON.stringify({active,idx}))}`+src.slice(src.indexOf('async function finishExam(auto)'),src.indexOf('function viewAttempt(id)')),c);
+ vm.runInContext(`const letters='ABCD',subs=['Polity'];let active={id:'attempt',test:'test',name:'Test',qs:[{n:1,text:'Q1',subject:'Polity',opts:['a','b','c','d'],key:0},{n:2,text:'Q2',subject:'Polity',opts:['a','b','c','d'],key:0},{n:3,text:'Q3',subject:'Economy',opts:['a','b','c','d'],key:0}],answers:{0:0,1:1},times:{},confidence:{0:'Low',1:'High'},flags:{},marks:2,penalty:.33,limit:600,start:Date.now()},idx=0,examSubmitting=false,examRetryRequired=false,examConfirming=false,data={mocks:[],attempts:[],mistakes:[],tests:[]};let sequence=0;const fmt=s=>String(s),localDate=()=> '2026-12-26',tickTime=()=>{},uid=()=> 'm'+(++sequence),viewAttempt=id=>calls.view.push(id);let resolveSave,rejectSave;const save=()=>{calls.save++;return new Promise((res,rej)=>{resolveSave=res;rejectSave=rej})};function persistLive(){if(active&&!examSubmitting)localStorage.setItem('ml-live',JSON.stringify({active,idx}))}`+src.slice(src.indexOf('async function finishExam(auto)'),src.indexOf('function viewAttempt(id)')),c);
  return {run:s=>vm.runInContext(s,c),store,host,calls};
 }
 test('parallel submission retains live draft until committed, with one attempt and correct marking',async()=>{
  const {run,store,host,calls}=quizFixture();
- const first=run('finishExam(false)');await run('finishExam(true)');assert.equal(calls.save,1);assert.equal(host.inert,true);assert.ok(store.has('ml-live'));assert.equal(run('!!active'),true);
+ const first=run('finishExam(false)');await new Promise(setImmediate);await run('finishExam(true)');assert.equal(calls.save,1);assert.equal(host.inert,true);assert.ok(store.has('ml-live'));assert.equal(run('!!active'),true);
  run('resolveSave()');await first;
  assert.equal(run('data.attempts.length'),1);assert.equal(run('data.mocks.length'),1);assert.equal(run('data.mistakes.length'),3);
  assert.equal(run('data.attempts[0].correct'),1);assert.equal(run('data.attempts[0].wrong'),1);assert.equal(run('data.attempts[0].correct*2-data.attempts[0].wrong*.66'),1.3399999999999999);
@@ -55,8 +55,22 @@ test('failed storage rolls back this attempt, retains answers, prevents auto ret
  const first=run('finishExam(true)');await run('finishExam(true)');run("rejectSave(Error('storage unavailable'))");await first;
  assert.equal(run('data.mocks.length'),1);assert.equal(run('data.attempts.length'),0);assert.equal(run('data.mistakes.length'),0);assert.equal(run('active.answers[1]'),1);assert.ok(store.has('ml-live'));assert.equal(host.inert,false);assert.equal(calls.alerts.length,1);
  await run('finishExam(true)');assert.equal(calls.save,1);
- const retry=run('finishExam(false)');run('resolveSave()');await retry;assert.equal(run('data.attempts.length'),1);assert.equal(run('data.mocks.length'),2);assert.equal(store.has('ml-live'),false);
+ const retry=run('finishExam(false)');await new Promise(setImmediate);run('resolveSave()');await retry;assert.equal(run('data.attempts.length'),1);assert.equal(run('data.mocks.length'),2);assert.equal(store.has('ml-live'),false);
 });
 test('already committed attempt does not create duplicate on re-submission',async()=>{
  const {run,calls}=quizFixture();run("data.attempts.push({id:'attempt'})");await run('finishExam(false)');assert.equal(calls.save,0);assert.equal(run('data.attempts.length'),1);assert.deepEqual(calls.view,['attempt']);
+});
+
+test('auto expiry while confirmation is pending submits exactly once',async()=>{
+ const {run,calls}=quizFixture();
+ run("let approve;window.mlConfirm=()=>new Promise(r=>{approve=r});window.mlCloseConfirm=()=>approve(false)");
+ const manual=run('finishExam(false)');
+ const auto=run('finishExam(true)');await manual;
+ assert.equal(calls.save,1);run('resolveSave()');await auto;
+ assert.equal(run('data.attempts.length'),1);
+ assert.ok(run('data.attempts[0].submittedAt>=data.attempts[0].startedAt'));
+});
+test('cancelled confirmation does not save or discard an attempt',async()=>{
+ const {run,calls}=quizFixture();run('window.mlConfirm=async()=>false');
+ await run('finishExam(false)');assert.equal(calls.save,0);assert.equal(run('!!active'),true);
 });

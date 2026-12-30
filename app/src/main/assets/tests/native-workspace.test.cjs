@@ -6,12 +6,12 @@ function fixture(withBridge=false){
     document:{
       body:{classList:{contains:()=>state.dark},append(){}},
       getElementById:id=>({classList:{contains:()=>id==='cloudGate'?state.gate:state.full}}),
-      querySelector:s=>s==='dialog[open]'?(state.modal?{}:null):s.startsWith('.')?{textContent:'Test quote'}:{
+      querySelector:s=>(s==='dialog[open]'||s==='.ml-confirm-backdrop')?(state.modal?{}:null):s.startsWith('.')?{textContent:'Test quote'}:{
         click(){state.clicks.push(s)},disabled:false
       },
       createElement:()=>({dataset:{},click(){state.clicks.push([this.dataset.d47,this.dataset.key])},remove(){}})
     },state});
-  for(const f of ['44-exam-goal-model.js','20-pnp-calendar.js','21-revision-engine.js','24-master-schedule.js','33-dashboard-model.js'])
+  for(const f of ['44-exam-goal-model.js','20-pnp-calendar.js','21-revision-engine.js','24-master-schedule.js','33-dashboard-model.js','49-personal-test-model.js'])
     vm.runInContext(fs.readFileSync(path.join(folder,f),'utf8'),c);
   vm.runInContext(`Study35.now=()=> '2026-12-25';
     let tab='dashboard',active=null;function show(t){state.routes.push(t);tab=t}
@@ -61,7 +61,8 @@ test('native planner exposes counts and ordered overdue checkpoints without losi
  assert.equal(s.taskTotals[1],s.tasks[1].length);
  assert.ok(s.backlog.every(t=>t.date<s.date&&!t.done));
  const expected=run('JSON.stringify(Array.from({length:14},(_,i)=>{const date=Study35.plus(Study35.now(),i),w=Dashboard47.work(data,date);return {date,minutes:w.total,band:w.band}}))');
- assert.deepEqual(s.workload,JSON.parse(expected));
+ assert.deepEqual(s.workload.map(({subjects,...day})=>day),JSON.parse(expected));
+ assert.deepEqual(s.workload[0].subjects.sort(),["Economy","Polity"]);
 });
 test('large native planner limits snapshot size but preserves exact totals',()=>{
  const {run,snapshot}=fixture();
@@ -80,4 +81,26 @@ test('snapshot invalidation bridge coalesces events and does not transmit worksp
  assert.equal(run('signals'),1);
  run("show('dashboard')");
  assert.equal(run('scheduled.length'),1);
+});
+
+test('native home carries actual upcoming tests; rejects invalid or premature native starts',()=>{
+ const {run,snapshot,state}=fixture();
+ run(`let n=Date.now();data.tests=[{id:'test-live',name:'CSAT Weekly',qs:[{}]},{id:'test-future',name:'Polity Weekly',qs:[{}]}];
+ data.personalProtectedTests=[{id:'live',testId:'test-live',startAt:n-1000,endAt:n+100000,practiceAt:n+200000,duration:60,marks:2.5,deduction:.83},{id:'future',testId:'test-future',startAt:n+100000,endAt:n+200000,practiceAt:n+300000,duration:100,marks:2,deduction:.66}];
+ function startExam(id){active={test:id};} window.mlOpenTests=()=>{};`);
+ const before=run('JSON.stringify(data)'),s=snapshot();
+ assert.equal(s.scheduledTotal,2);
+ assert.equal(s.scheduledTests[0].title,'CSAT Weekly');
+ assert.equal(s.scheduledTests[1].title,'Polity Weekly');
+ assert.equal(s.scheduledTests[1].allowed,false);
+ assert.equal(before,run('JSON.stringify(data)'));
+ assert.equal(run("window.MistakeLabNative.dispatch('scheduledStart','future')"),false);
+ assert.equal(run("window.MistakeLabNative.dispatch('scheduledStart','missing')"),false);
+ assert.equal(run("window.MistakeLabNative.dispatch('scheduledStart','live')"),true);
+ assert.equal(run('active.test'),'test-live');
+ assert.equal(state.routes.at(-1),'exam');
+});
+test('native schedules management opens even with no personal tests',()=>{
+ const {run,state}=fixture();assert.equal(run("window.MistakeLabNative.dispatch('scheduledTests')"),true);
+ assert.equal(state.routes.at(-1),'protectedTests');
 });

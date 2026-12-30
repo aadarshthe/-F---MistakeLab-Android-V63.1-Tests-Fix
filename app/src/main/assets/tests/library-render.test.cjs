@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../js',f),'utf8');
 function fixture(){
  const nodes=new Map();
  const node=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',value:'',querySelectorAll:()=>[],classList:{contains:name=>id==='cloudGate'&&name==='cloud-hidden'},append(){}});return nodes.get(id)};
- const c=vm.createContext({console,Date,Intl,window:{__mlLocalReady:true},document:{getElementById:node,createElement:()=>({}),querySelector:s=>s==='dialog[open]'?null:{append(){}}}});
+ const c=vm.createContext({console,Date,Intl,window:{__mlLocalReady:true},document:{getElementById:node,createElement:()=>({}),querySelector:s=>(s==='dialog[open]'||s==='.ml-confirm-backdrop')?null:{append(){}}}});
  const source=read('03-exam-and-reports.js');
  vm.runInContext(`const $=id=>document.getElementById(id),esc=v=>String(v??'');
  const standardMarks=()=>2,standardDeduction=()=>.66,standardPenalty=()=>.33;

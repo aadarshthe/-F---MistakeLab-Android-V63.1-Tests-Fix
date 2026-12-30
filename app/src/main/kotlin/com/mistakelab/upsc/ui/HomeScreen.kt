@@ -95,6 +95,18 @@ fun HomeScreen(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
                 }
                 item {
                     GlassCard(Modifier.fillMaxWidth()) {
+                        Text("Master your mistakes.",style=MaterialTheme.typography.headlineMedium,color=c.onSurface)
+                        Text("Own your Prelims.",style=MaterialTheme.typography.headlineMedium,color=c.primary)
+                        Text("Attempt a mock, analyse your mistakes and revise.",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            TextButton(onClick={onAction("tests","")},modifier=Modifier.weight(1f)) { Text("Open test library") }
+                            TextButton(onClick={onAction("pyqConverter","")},modifier=Modifier.weight(1f)) { Text("PYQ Converter") }
+                        }
+                    }
+                }
+                item { UpcomingTestsCard(state,onAction) }
+                item {
+                    GlassCard(Modifier.fillMaxWidth()) {
                         Text("Study time",style=MaterialTheme.typography.titleLarge,color=c.onSurface)
                         Spacer(Modifier.height(10.dp))
                         Text(formatMinutes(state.minutes),style=MaterialTheme.typography.headlineLarge,color=c.onSurface)
@@ -112,6 +124,9 @@ fun HomeScreen(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
                             OutlinedButton(onClick={onAction("goal","")}, modifier=Modifier.weight(1f).heightIn(min=48.dp)) { Text("Edit goal") }
                         }
                         TextButton(onClick={onAction("history","")}) { Text("Study history") }
+                        Text("${state.studySessions} sessions today · Longest ${formatMinutes(state.longestSession)}",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                        Text("${state.studyStreak} day study streak",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                             state.week.forEachIndexed { i, day ->
                                 val current=day.date==state.date
@@ -212,7 +227,7 @@ fun HomeScreen(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
                                     "amber"->if(state.dark)Color(0xFFF5CD81) else Color(0xFF76540B)
                                     else->c.primary
                                 }
-                                Column(Modifier.width(86.dp).clip(RoundedCornerShape(15.dp))
+                                Column(Modifier.width(110.dp).clip(RoundedCornerShape(15.dp))
                                     .background(tint.copy(alpha=.12f)).border(1.dp,tint.copy(alpha=.35f),RoundedCornerShape(15.dp))
                                     .clickable(role=Role.Button){onAction("day",day.date)}.padding(8.dp),
                                     horizontalAlignment=Alignment.CenterHorizontally) {
@@ -220,6 +235,7 @@ fun HomeScreen(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
                                     Text(formatMinutes(day.minutes),style=MaterialTheme.typography.labelMedium,color=c.onSurface)
                                     Text(when(day.band){"red"->"Heavy";"amber"->"Moderate";else->"Manageable"},
                                         style=MaterialTheme.typography.labelMedium,color=tint,maxLines=1)
+                                    if(day.subjects.isNotEmpty()) Text(day.subjects.joinToString(" · "),style=MaterialTheme.typography.labelMedium,color=c.onSurfaceVariant,maxLines=3,overflow=TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -231,6 +247,7 @@ fun HomeScreen(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
                     OutlinedButton(onClick={onAction("reports","")},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
                         Text("Full workspace dashboard")
                     }
+                    Text("Made by Adarsh Tripathi with love ❤️",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant,modifier=Modifier.padding(top=16.dp,bottom=4.dp))
                 }
             }
             Dock(onAction)
@@ -263,6 +280,67 @@ private fun Dock(onAction: (String,String)->Unit) {
                 Text(item.label,style=MaterialTheme.typography.labelMedium,
                     color=if(active)c.primary else c.onSurfaceVariant,maxLines=1)
             }
+        }
+    }
+}
+
+
+@Composable
+private fun UpcomingTestsCard(state: WorkspaceSnapshot, onAction: (String,String) -> Unit) {
+    val c=MaterialTheme.colorScheme
+    GlassCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+            Icon(Icons.Outlined.CalendarToday,null,tint=c.primary,modifier=Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Upcoming tests",style=MaterialTheme.typography.titleLarge,color=c.onSurface,modifier=Modifier.weight(1f))
+            TextButton(onClick={onAction("scheduledTests","")}) { Text("View all") }
+        }
+        if(state.scheduledTests.isEmpty()) {
+            Text("No upcoming test windows. Schedule a test from your library.",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+            TextButton(onClick={onAction("scheduledTests","")}) { Text("Schedule a test") }
+        } else {
+            Text("${state.scheduledTotal} scheduled · India time",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+            state.scheduledTests.forEach { test ->
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color=c.outline.copy(alpha=.22f))
+                Spacer(Modifier.height(12.dp))
+                val badge=if(state.dark) c.surfaceVariant else when(test.status) {
+                    "LIVE" -> Color(0xFFB7E1D1)
+                    "LOCKED" -> Color(0xFFFFE59A)
+                    else -> Color(0xFFEFB5C1)
+                }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Text(test.subject,style=MaterialTheme.typography.labelMedium,color=c.onSurfaceVariant,modifier=Modifier.weight(1f))
+                    Text(test.label,style=MaterialTheme.typography.labelMedium,color=if(state.dark)c.onSurface else Color(0xFF111111),
+                        modifier=Modifier.clip(RoundedCornerShape(10.dp)).background(badge).padding(horizontal=10.dp,vertical=6.dp))
+                }
+                Spacer(Modifier.height(5.dp))
+                Text(test.title,style=MaterialTheme.typography.titleMedium,color=c.onSurface)
+                Text("${test.questions} questions · ${test.duration} min",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                Text("Opens: ${test.opens}",style=MaterialTheme.typography.bodyMedium,color=c.onSurface)
+                Text("Closes: ${test.closes}",style=MaterialTheme.typography.bodyMedium,color=c.onSurface)
+                Text("Practice: ${test.practice}",style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                if(test.note.isNotBlank()) Text(test.note,style=MaterialTheme.typography.bodyMedium,color=c.onSurfaceVariant)
+                if(test.allowed) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick={onAction("scheduledStart",test.id)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                        Text("Start official test")
+                    }
+                }
+            }
+            if(state.scheduledTotal>state.scheduledTests.size) TextButton(onClick={onAction("scheduledTests","")}) { Text("See all ${state.scheduledTotal} scheduled tests") }
+        }
+        if(state.calendarTests.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color=c.outline.copy(alpha=.22f))
+            Spacer(Modifier.height(12.dp))
+            Text("From your study calendar",style=MaterialTheme.typography.titleMedium,color=c.onSurface)
+            state.calendarTests.forEach { test ->
+                Text(test.date+" · "+test.subject,style=MaterialTheme.typography.labelMedium,color=c.onSurfaceVariant,modifier=Modifier.padding(top=10.dp))
+                Text(test.title,style=MaterialTheme.typography.bodyMedium,color=c.onSurface)
+            }
+            TextButton(onClick={onAction("plan","")}) { Text("Open daily planner") }
         }
     }
 }

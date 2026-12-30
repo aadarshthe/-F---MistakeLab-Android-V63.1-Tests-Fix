@@ -1,0 +1,41 @@
+/* Mobile-specific refinement: keep the native layout and dark palette, use the Ultimate pastel tokens in light mode. */
+html:not([data-ml-theme=dark]),body:not(.dark){
+ --ml-yellow:#FFE59A;--ml-pink:#EFB5C1;--ml-mint:#B7E1D1;--ml-blue:#A9D3EF;
+ --bg:#F7F3EF;--ink:#111111;--text:var(--ink);--muted:#666666;
+ --card:#FFFFFF;--control:#F7F3EF;--border:#dedbd7;--accent:#111111;--soft:var(--ml-mint);--tint:var(--ml-blue);
+}
+body:not(.dark) button.alt{background:var(--card);border:1px solid var(--border);color:var(--ink)}
+body:not(.dark) button.danger{background:var(--ml-pink);color:#54262f;border:1px solid var(--border)}
+body:not(.dark) .ml30-folder-title{background:transparent;color:var(--ink)}
+body .ml30-test-row{gap:12px;flex-wrap:wrap}
+body .ml30-test-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+body .ml30-folder-title{min-width:0;overflow-wrap:anywhere}
+body:not(.dark) .pt-actions button[data-pt=start]:not(:disabled){background:#111111;border-color:#111111;color:#fff}
+body:not(.dark) .pt-live{background:var(--ml-mint);color:#111111}
+body:not(.dark) .pt-locked{background:var(--ml-yellow);color:#111111}
+body:not(.dark) .pt-release_pending{background:var(--ml-pink);color:#111111}
+body:not(.dark) .pt-practice_open{background:var(--ml-blue);color:#111111}
+body:not(.dark) .ml-confirm{background:#F7F3EF;color:#111111;border:1px solid #fff}
+body:not(.dark) .ml-confirm-summary{background:#fff;color:#111111}
+body:not(.dark) .ml-confirm-summary small{color:#666666}
+body:not(.dark) .ml-confirm-warning:not(:empty){background:var(--ml-yellow)}
+body:not(.dark) #exam .ml-quiz-timer{background:var(--ml-blue);color:#111111}
+body:not(.dark) #exam button.ml-quiz-submit{background:#111111;color:#fff;border-color:#111111}
+body .m-upcoming{margin:0 0 14px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.m-upcoming-head,.m-upcoming-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.m-upcoming-head h3,.m-upcoming h4{margin:0}
+#m-home .m-upcoming button{padding:10px 15px;border:1px solid var(--border);border-radius:12px;background:var(--accent);color:var(--on);min-height:44px}
+#m-home .m-upcoming button.alt{background:var(--control);color:var(--ink)}
+.m-upcoming article{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.m-upcoming p{margin:8px 0;font-size:14px}
+.m-upcoming-meta{font-size:12px;color:var(--muted)}
+.pt-card-top{flex-wrap:wrap}
+.pt-card,.pt-form,.ml-confirm{max-width:100%;overflow-wrap:anywhere}
+.pt-form input,.pt-form select{width:100%;min-width:0}
+body:not(.dark) #m-frame,body:not(.dark) #m-dock{background:rgba(247,243,239,.94)}
+@supports(backdrop-filter:blur(8px)){body:not(.dark) #m-frame{background:rgba(247,243,239,.87);backdrop-filter:blur(8px)}}
+@media (prefers-reduced-motion:no-preference){
+ body :is(.pt-actions button,.m-upcoming button,.ml30-test-actions button){transition:transform .18s ease,background-color .18s ease}
+ body :is(.pt-actions button,.m-upcoming button,.ml30-test-actions button):active{transform:scale(.98)}
+}
+@media (prefers-reduced-motion:reduce){.ml-confirm{animation:none!important}body :is(.pt-actions button,.m-upcoming button,.ml30-test-actions button){transition:none!important}}
