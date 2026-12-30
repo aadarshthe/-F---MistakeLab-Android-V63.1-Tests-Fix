@@ -1,6 +1,6 @@
 {
-  "version": "63.1-topic-import",
-  "index_size": 12624,
+  "version": "63.1-topic-edit",
+  "index_size": 12626,
   "styles": [
     {
       "name": "analytics.css",
@@ -89,8 +89,8 @@
     },
     {
       "name": "spaced-revision.css",
-      "bytes": 6362,
-      "sha256": "644af97d4377f3d33045c8d5833c21820313c3429c5bf5566804272a64273909"
+      "bytes": 7381,
+      "sha256": "e010e8eaf28c174ad00ccb8b1901cfdf0d64c359c4bb48c6b16725b85553e28e"
     },
     {
       "name": "study-tools.css",
@@ -236,8 +236,8 @@
     },
     {
       "name": "23-spaced-revision.js",
-      "bytes": 25946,
-      "sha256": "d6b20b0cee30a68ffeb2ab6ffd3941e96796c5c97ed9e96aff0c68a0c3802ba7"
+      "bytes": 28668,
+      "sha256": "cba62db273c47b6e67bbd8140638279a4f06f0fd5695e33e9b3e3f9868a56797"
     },
     {
       "name": "24-master-schedule.js",
@@ -449,7 +449,7 @@
       "sha256": "4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782"
     }
   ],
-  "index_sha256": "59920bfdc0e22f8290f50ab0f696f78ed9a4e158e6ba0044ecff3f032f79e19b",
+  "index_sha256": "512545bb106db5d1a55e1e787d2373f6a7ce606f6de129eea962784187e8eb40",
   "native": {
     "converter-export.js": {
       "bytes": 2669,
